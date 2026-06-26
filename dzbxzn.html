@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>地震避险指南</title>
+    <link rel="stylesheet" href="./css/dzbxzn.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <base target="_blank">
+    <base target="_blank">
+    <link rel="stylesheet" href="./dzcszh.html">
+    <link rel="stylesheet" href="./index.html">
+    <link rel="stylesheet" href="./zgmn.html">
+    <link rel="stylesheet" href="./dzby.html">
+</head>
+<body>
+    <!-- 星空背景 -->
+    <canvas id="star-canvas"></canvas>
+
+    <!-- ========== 顶部导航栏 ========== -->
+    <nav class="navbar">
+        <div class="logo-area">
+            <span class="logo-text">震识·全景</span>
+        </div>
+
+        <div class="nav-menu">
+            <a href="index.html" class="nav-item" data-page="home">首页</a>
+            <a href="dzby.html" class="nav-item" data-page="source">地震本源</a>
+            <a href="zgmn.html" class="nav-item" data-page="data">震感模拟</a>
+            <a href="dzcszh.html" class="nav-item" data-page="simulate">地震次生灾害</a>
+            <a href="dzbxzn.html" class="nav-item active" data-page="science">地震避险指南</a>
+        </div>
+
+        <div class="right-header">
+            <div class="date-time-nav" id="navDatetime">2026-06-25 20:50:00</div>
+            <span class="logo-sub">地震知识与全景数据平台</span>
+        </div>
+    </nav>
+
+    <!-- ========== 主内容区 ========== -->
+    <div class="main-wrapper">
+        <!-- 左侧内容区 -->
+        <div class="left-panel">
+            <!-- 地震前的预兆 -->
+            <div class="info-card">
+                <h2 class="card-title-green">地震前的预兆</h2>
+                <p class="card-desc">微观前兆：人的感官不易觉察，须用仪器才能测量到的震前变化。</p>
+                <p class="card-desc">宏观前兆：人的感官能觉察到的地震前兆。</p>
+
+                <div class="sub-item">
+                    <h4><span class="num">1.</span> 地下水异常</h4>
+                    <p>水位、水量，水温反常变化，还有翻花冒泡、喷气发响、井壁变形等现象。</p>
+                </div>
+                <div class="sub-item">
+                    <h4><span class="num">2.</span> 生物异常</h4>
+                    <p>狗狂吠、鸟或昆虫惊飞、行为变得迟缓、生活习性发生变化等。</p>
+                </div>
+                <div class="sub-item">
+                    <h4><span class="num">3.</span> 电磁异常</h4>
+                    <p>指地震前家用电器出现的失灵现象。常见的是收音机失灵、手机信号减弱或消失等。</p>
+                </div>
+                <div class="sub-item">
+                    <h4><span class="num">4.</span> 地声地光</h4>
+                    <p>临近地震发生前，往往有声响自地下深处传来，这就是"地声"；地光是指地震时出现的发光现象，颜色多样。</p>
+                </div>
+            </div>
+
+            <!-- 家庭常备应急包 -->
+            <div class="info-card emergency-card">
+                <div class="emergency-content">
+                    <h3 class="card-title-green">家庭常备应急包</h3>
+                    <p>包含72小时应急食品（水、压缩饼干、罐头）、急救用品（创可贴、碘伏、止血带）、求生工具（手电筒、口哨、灭火器）、重要证件复印件和少量现金。</p>
+                </div>
+            </div>
+
+            <!-- 左侧应急标志 - 场所设施类 (4行2列) -->
+            <div class="info-card shelter-card shelter-left">
+                <h3 class="card-title-green">应急场所设施标志</h3>
+                <div class="shelter-grid-left">
+                    <div class="shelter-item-left">
+                        <img src="./images/shelter-entrance.png" alt="入口">
+                        <span>入口</span>
+                    </div>
+                    <div class="shelter-item-left">
+                        <img src="./images/shelter-exit.png" alt="出口">
+                        <span>出口</span>
+                    </div>
+                    <div class="shelter-item-left">
+                        <img src="./images/shelter-parking.png" alt="应急停车">
+                        <span>应急停车</span>
+                    </div>
+                    <div class="shelter-item-left">
+                        <img src="./images/shelter-toilet.png" alt="应急厕所">
+                        <span>应急厕所</span>
+                    </div>
+                    <div class="shelter-item-left">
+                        <img src="./images/shelter-command.png" alt="指挥管理">
+                        <span>指挥管理</span>
+                    </div>
+                    <div class="shelter-item-left">
+                        <img src="./images/shelter-material.png" alt="物资发放">
+                        <span>物资发放</span>
+                    </div>
+                    <div class="shelter-item-left">
+                        <img src="./images/shelter-shower.png" alt="清洁盥洗">
+                        <span>清洁盥洗</span>
+                    </div>
+                    <div class="shelter-item-left">
+                        <img src="./images/shelter-info.png" alt="问询处">
+                        <span>问询处</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 中间核心区域 -->
+        <div class="center-panel">
+            <!-- 场景容器 - 无外部边框 -->
+            <div class="scene-container">
+                <!-- 顶部提示 -->
+                <div class="center-hint">点击下方按钮查看各场景避险指南（点击可收起）</div>
+
+                <!-- 主场景图 -->
+                <div class="scene-image">
+                    <img src="./images/earthquake-guide.png" alt="地震避险场景图">
+                </div>
+
+                <!-- 按钮位置调整区 -->
+                <div class="location-btn btn-shinei active" data-target="shinei">室内</div>
+                <div class="detail-panel panel-shinei active" id="panel-shinei">
+                    <div class="connector-line active"></div>
+                    <div class="detail-card">
+                        <h3>室内避险</h3>
+                        <p>立即躲避：迅速躲到坚固的桌子、床的旁边或下方。</p>
+                        <div class="detail-img">
+                            <img src="./images/detail-shinei.png" alt="室内避险示意">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="location-btn btn-shiwai active" data-target="shiwai">室外</div>
+                <div class="detail-panel panel-shiwai active" id="panel-shiwai">
+                    <div class="connector-line active"></div>
+                    <div class="detail-card">
+                        <h3>室外避险</h3>
+                        <p>立刻远离高楼、电线杆、大树、广告牌，快速前往空旷平地蹲下护头。</p>
+                        <div class="detail-img">
+                            <img src="./images/detail-shiwai.png" alt="室外避险示意">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="location-btn btn-yewai active" data-target="yewai">野外</div>
+                <div class="detail-panel panel-yewai active" id="panel-yewai">
+                    <div class="connector-line active"></div>
+                    <div class="detail-card">
+                        <h3>野外避险</h3>
+                        <p>远离山脚、悬崖，以防滚石和滑坡；如遇山崩，远离滚石前进的方向，向两侧跑。</p>
+                        <div class="detail-img">
+                            <img src="./images/detail-yewai.png" alt="野外避险示意">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="location-btn btn-jiaoshi active" data-target="jiaoshi">教室</div>
+                <div class="detail-panel panel-jiaoshi active" id="panel-jiaoshi">
+                    <div class="connector-line active"></div>
+                    <div class="detail-card">
+                        <h3>教室避险</h3>
+                        <p>在老师指挥下迅速抱头、闭眼，躲在各自课桌下。</p>
+                        <div class="detail-img">
+                            <img src="./images/detail-jiaoshi.png" alt="教室避险示意">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="location-btn btn-che active" data-target="che">车内</div>
+                <div class="detail-panel panel-che active" id="panel-che">
+                    <div class="connector-line active"></div>
+                    <div class="detail-card">
+                        <h3>车内避险</h3>
+                        <p>在确保安全的前提下尽快靠边停车，留在车内直至晃动停止。</p>
+                        <div class="detail-img">
+                            <img src="./images/detail-che.png" alt="车内避险示意">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="location-btn btn-shangchang active" data-target="shangchang">商场</div>
+                <div class="detail-panel panel-shangchang active" id="panel-shangchang">
+                    <div class="connector-line active"></div>
+                    <div class="detail-card">
+                        <h3>商场避险</h3>
+                        <p>蹲在结实的柜台、排椅旁，或柱子边、内墙角，护住头部。</p>
+                        <div class="detail-img">
+                            <img src="./images/detail-shangchang.png" alt="商场避险示意">
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 右侧内容区 -->
+        <div class="right-panel">
+            <!-- 地震发生后怎么做 -->
+            <div class="info-card">
+                <div class="emergency-content">
+                    <h3 class="card-title-green">地震发生后怎么做</h3>
+                    <p>保持冷静，先自救再互救；检查燃气水电泄漏并关闭阀门；被困时用口哨或敲击求救；远离危房和高空坠物，关注官方信息，不信谣不传谣。</p>
+                </div>
+            </div>
+
+            <!-- 防震小贴士 -->
+            <div class="info-card">
+                <div class="emergency-content">
+                    <h3 class="card-title-green">防震小贴士</h3>
+                    <p>平时清理高处重物，熟悉逃生路线；震时伏地、遮挡、手抓牢；震后不随意返回危房，余震可能持续发生，安全第一。</p>
+                </div>
+            </div>
+
+            <!-- 右侧应急标志 - 功能服务类 (1列8行) -->
+            <div class="info-card shelter-card shelter-right">
+                <h3 class="card-title-green">应急功能服务标志</h3>
+                <div class="shelter-grid-right">
+                    <div class="shelter-item-right">
+                        <img src="./images/shelter-medical.png" alt="医疗救治">
+                        <span>医疗救治</span>
+                    </div>
+                    <div class="shelter-item-right">
+                        <img src="./images/shelter-water.png" alt="应急取水">
+                        <span>应急取水</span>
+                    </div>
+                    <div class="shelter-item-right">
+                        <img src="./images/shelter-power.png" alt="应急供电">
+                        <span>应急供暖</span>
+                    </div>
+                    <div class="shelter-item-right">
+                        <img src="./images/shelter-fire.png" alt="应急消防">
+                        <span>应急消防</span>
+                    </div>
+                    <div class="shelter-item-right">
+                        <img src="./images/shelter-broadcast.png" alt="应急广播">
+                        <span>应急广播</span>
+                    </div>
+                    <div class="shelter-item-right">
+                        <img src="./images/shelter-light.png" alt="应急照明">
+                        <span>应急照明</span>
+                    </div>
+                    <div class="shelter-item-right">
+                        <img src="./images/shelter-communication.png" alt="通讯保障">
+                        <span>应急通讯</span>
+                    </div>
+                    <div class="shelter-item-right">
+                        <img src="./images/shelter-supply.png" alt="应急供应">
+                        <span>应急供应</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ================================================================
+        // 星空背景 Three.js
+        // ================================================================
+        (function() {
+            const canvas = document.getElementById('star-canvas');
+            const scene = new THREE.Scene();
+            const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 2000);
+            const renderer = new THREE.WebGLRenderer({ canvas: canvas, alpha: true });
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            renderer.setPixelRatio(window.devicePixelRatio);
+            camera.position.z = 500;
+
+            // 第一层星空
+            const starGeometry = new THREE.BufferGeometry();
+            const starCount = 2500;
+            const starPositions = new Float32Array(starCount * 3);
+            for (let i = 0; i < starCount; i++) {
+                starPositions[i * 3] = (Math.random() - 0.5) * 2000;
+                starPositions[i * 3 + 1] = (Math.random() - 0.5) * 1200;
+                starPositions[i * 3 + 2] = (Math.random() - 0.5) * 800 - 300;
+            }
+            starGeometry.setAttribute('position', new THREE.BufferAttribute(starPositions, 3));
+            const starMaterial = new THREE.PointsMaterial({
+                color: 0xFFFFFF,
+                size: 0.5,
+                transparent: true,
+                opacity: 0.8,
+                blending: THREE.AdditiveBlending,
+                sizeAttenuation: true
+            });
+            const stars = new THREE.Points(starGeometry, starMaterial);
+            scene.add(stars);
+
+            // 第二层星空
+            const starGeometry2 = new THREE.BufferGeometry();
+            const starCount2 = 600;
+            const starPositions2 = new Float32Array(starCount2 * 3);
+            for (let i = 0; i < starCount2; i++) {
+                starPositions2[i * 3] = (Math.random() - 0.5) * 1800;
+                starPositions2[i * 3 + 1] = (Math.random() - 0.5) * 1000;
+                starPositions2[i * 3 + 2] = (Math.random() - 0.5) * 600 - 250;
+            }
+            starGeometry2.setAttribute('position', new THREE.BufferAttribute(starPositions2, 3));
+            const starMaterial2 = new THREE.PointsMaterial({
+                color: 0xFFFFFF,
+                size: 0.8,
+                transparent: true,
+                opacity: 0.9,
+                blending: THREE.AdditiveBlending,
+                sizeAttenuation: true
+            });
+            const stars2 = new THREE.Points(starGeometry2, starMaterial2);
+            scene.add(stars2);
+
+            // 动画循环
+            function animate() {
+                requestAnimationFrame(animate);
+                stars.rotation.y += 0.0002;
+                stars2.rotation.y += 0.0003;
+                renderer.render(scene, camera);
+            }
+            animate();
+
+            // 窗口大小调整
+            window.addEventListener('resize', () => {
+                camera.aspect = window.innerWidth / window.innerHeight;
+                camera.updateProjectionMatrix();
+                renderer.setSize(window.innerWidth, window.innerHeight);
+            });
+        })();
+
+        // ================================================================
+        // 时间格式化工具
+        // ================================================================
+        function getCurrentBeijingTime() {
+            const now = new Date();
+            const beijingTime = new Date(now.getTime() + (8 * 60 * 60 * 1000));
+            const year = beijingTime.getUTCFullYear();
+            const month = String(beijingTime.getUTCMonth() + 1).padStart(2, '0');
+            const day = String(beijingTime.getUTCDate()).padStart(2, '0');
+            const hours = String(beijingTime.getUTCHours()).padStart(2, '0');
+            const minutes = String(beijingTime.getUTCMinutes()).padStart(2, '0');
+            const seconds = String(beijingTime.getUTCSeconds()).padStart(2, '0');
+            return `${year}-${month}-${day} ${hours}:${minutes}:${seconds}`;
+        }
+
+        // ================================================================
+        // Toast 提示
+        // ================================================================
+        function showToast(msg) {
+            let toast = document.querySelector('.toast-message');
+            if (toast) toast.remove();
+
+            const div = document.createElement('div');
+            div.className = 'toast-message';
+            div.innerText = msg;
+            document.body.appendChild(div);
+            setTimeout(() => div.remove(), 2000);
+        }
+
+        // ================================================================
+        // 导航栏点击事件
+        // ================================================================
+        const navItems = document.querySelectorAll('.nav-item');
+        navItems.forEach(item => {
+            item.addEventListener('click', () => {
+                navItems.forEach(i => i.classList.remove('active'));
+                item.classList.add('active');
+            
+                const page = item.getAttribute('data-page');
+                if (page === 'home') {
+                    controls.target.set(0, EARTH_Y_OFFSET, 0);
+                    camera.position.set(0, 2 + EARTH_Y_OFFSET, 14);
+                    controls.update();
+                }
+                // 其他页面点击后只切换 active 样式，不做额外操作
+            });
+        });
+
+        // ================================================================
+        // 更新时间显示
+        // ================================================================
+        document.getElementById('navDatetime').innerText = getCurrentBeijingTime();
+        setInterval(() => {
+            document.getElementById('navDatetime').innerText = getCurrentBeijingTime();
+        }, 1000);
+
+        // ================================================================
+        // 场景按钮交互
+        // ================================================================
+        document.addEventListener('DOMContentLoaded', function() {
+            const buttons = document.querySelectorAll('.location-btn');
+
+            // 页面加载时默认展开所有详情
+            buttons.forEach(btn => {
+                btn.classList.add('active');
+                const target = btn.dataset.target;
+                const panel = document.getElementById('panel-' + target);
+                const line = panel.querySelector('.connector-line');
+                panel.classList.add('active');
+                line.classList.add('active');
+            });
+
+            buttons.forEach(btn => {
+                btn.addEventListener('click', function(e) {
+                    e.stopPropagation();
+                    const target = this.dataset.target;
+                    const panel = document.getElementById('panel-' + target);
+                    const line = panel.querySelector('.connector-line');
+                    const isActive = this.classList.contains('active');
+
+                    if (isActive) {
+                        this.classList.remove('active');
+                        panel.classList.remove('active');
+                        line.classList.remove('active');
+                    } else {
+                        this.classList.add('active');
+                        panel.classList.add('active');
+                        setTimeout(() => {
+                            line.classList.add('active');
+                        }, 50);
+                    }
+                });
+            });
+
+            document.addEventListener('click', function() {
+                document.querySelectorAll('.location-btn').forEach(b => {
+                    b.classList.remove('active');
+                });
+                document.querySelectorAll('.detail-panel').forEach(p => {
+                    p.classList.remove('active');
+                    p.querySelector('.connector-line').classList.remove('active');
+                });
+            });
+        });
+    </script>
+</body>
+</html>

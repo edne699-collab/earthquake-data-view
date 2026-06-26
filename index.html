@@ -1,0 +1,1425 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>震识·全景 — 地震知识与全景数据</title>
+    <!-- 引入 ECharts 图表库，用于绘制频率分布散点图 -->
+    <script src="https://cdn.jsdelivr.net/npm/echarts@5.5.0/dist/echarts.min.js"></script>
+    <link rel="stylesheet" href="./css/html.css">
+
+    <link rel="stylesheet" href="./dzcszh.html">
+    <link rel="stylesheet" href="./dzbxzn.html">
+    <link rel="stylesheet" href="./zgmn.html">
+    <link rel="stylesheet" href="./dzby.html">
+</head>
+<body>
+    <!-- ===== 加载提示 ===== -->
+    <div id="loading">加载地球模型与地震数据中...</div>
+
+    <!-- ===== 3D 渲染容器 ===== -->
+    <div id="canvas-container"></div>
+
+    <!-- ===== 顶部导航栏 ===== -->
+    <div class="navbar">
+        <!-- 左侧 Logo -->
+        <div class="logo-area">
+           
+            <span class="logo-text">震识·全景</span>
+        </div>
+
+        <!-- 中间导航菜单 -->
+        <div class="nav-menu">
+            <a href="index.html" class="nav-item active" data-page="home">首页</a>
+            <a href="dzby.html" class="nav-item" data-page="source">地震本源</a>
+            <a href="zgmn.html" class="nav-item" data-page="data">震感模拟</a>
+            <a href="dzcszh.html" class="nav-item" data-page="simulate">地震次生灾害</a>
+            <a href="dzbxzn.html" class="nav-item" data-page="science">地震避险指南</a>
+        </div>
+
+        <!-- 右上角：时间 + 副标题（右侧对齐） -->
+        <div class="right-header">
+            <div class="date-time-nav" id="navDatetime">2026-06-08 02:02:51</div>
+            <span class="logo-sub">地震知识与全景数据平台</span>
+        </div>
+    </div>
+
+    <!-- ===== 搜索框 ===== -->
+    <div class="search-container">
+        <input type="text" class="search-input" id="searchInput" placeholder="搜索历史地震... 例如：日本、加州、四川、印尼...">
+        <button class="search-btn" id="searchBtn">搜索</button>
+        <div class="search-results" id="searchResults"></div>
+    </div>
+
+    <!-- ===== 左侧主面板 ===== -->
+    <div class="data-panel" id="mainPanel">
+        <div class="panel-header">
+            <div class="title">全球地震实时监测</div>
+        </div>
+
+        <!-- 统计卡片 -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-label">M ≥ 3.0 有感地震</div>
+                <div class="stat-value mag-total" id="totalCount">0</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">M ≥ 5.0</div>
+                <div class="stat-value mag-high" id="highMagCount">0</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">M 3.0-4.9</div>
+                <div class="stat-value mag-mid" id="midMagCount">0</div>
+            </div>
+        </div>
+
+        <!-- 今日最强地震 -->
+        <div class="max-earthquake" id="maxQuakeCard">
+            <div class="max-label">今日最强地震</div>
+            <div class="max-mag" id="maxMag">--</div>
+            <div class="max-location" id="maxLoc">加载中...</div>
+            <div class="max-time" id="maxTime"></div>
+            <button class="locate-btn" id="locateMaxBtn">定位到该地震</button>
+        </div>
+
+        <!-- 最新地震列表 -->
+        <div class="recent-list">
+            <div class="section-title">
+                <span>最新地震动态</span>
+                <span style="font-size:10px; opacity:0.6;">（点击定位 | M ≥ 3.0）</span>
+            </div>
+            <div id="quakeListContainer">
+                <div style="text-align:center; padding:20px; color:rgba(255,255,255,0.6);">加载数据中...</div>
+            </div>
+        </div>
+
+        <!-- 底部筛选按钮 -->
+        <div class="filter-bar">
+            <button class="filter-btn active" data-filter="all">全部震级</button>
+            <button class="filter-btn" data-filter="5">M ≥ 5.0</button>
+            <button class="filter-btn" data-filter="4">M ≥ 4.0</button>
+        </div>
+    </div>
+
+    <!-- ===== 右侧面板 ===== -->
+    <div class="right-panel">
+        <!-- 高频震区榜单 -->
+        <div class="right-module">
+            <div class="module-header">高频震区 前五榜单</div>
+            <div id="topRegionList" class="rank-list">
+                <div style="text-align:center; padding:10px; color:rgba(255,255,255,0.6);">加载中...</div>
+            </div>
+        </div>
+
+        <!-- 震源深度分布 -->
+        <div class="right-module">
+            <div class="module-header">震源深度影响分布</div>
+            <div class="depth-chart">
+                <div class="depth-bar">
+                    <span class="depth-label">浅源（0-70公里）</span>
+                    <div class="bar-bg"><div class="bar-fill shallow" id="depthShallow"></div></div>
+                    <span class="depth-value" id="shallowVal">0</span>
+                </div>
+                <div class="depth-bar">
+                    <span class="depth-label">中源（70-300公里）</span>
+                    <div class="bar-bg"><div class="bar-fill mid" id="depthMid"></div></div>
+                    <span class="depth-value" id="midVal">0</span>
+                </div>
+                <div class="depth-bar">
+                    <span class="depth-label">深源（大于300公里）</span>
+                    <div class="bar-bg"><div class="bar-fill deep" id="depthDeep"></div></div>
+                    <span class="depth-value" id="deepVal">0</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- 经纬度频率散点图 -->
+        <div class="right-module">
+            <div class="scatter-header">
+                <div class="module-header" style="margin-bottom:0;">经纬度影响分布</div>
+                <span class="point-count" id="pointCount">0 个区域</span>
+            </div>
+            <div id="frequencyScatter" class="scatter-container"></div>
+            <div class="legend-info">
+                <span><span class="legend-color" style="background:#FCFAE3;"></span> 低频</span>
+                <span><span class="legend-color" style="background:#8BC661;"></span> 中低</span>
+                <span><span class="legend-color" style="background:#F4AB1D;"></span> 中高</span>
+                <span><span class="legend-color" style="background:#EA601D;"></span> 高频</span>
+            </div>
+            <div class="data-source">颜色越深表示该区域地震发生频率越高 | 点大小代表平均震级</div>
+        </div>
+    </div>
+
+    <!-- ===== 右下角深度可视化按钮（已居中） ===== -->
+    <button class="depth-toggle-btn" id="depthToggleBtn">
+        <span>显示震源深度</span>
+    </button>
+
+    <!-- ============================================================ -->
+    <!-- ===== JavaScript 模块化代码 ===== -->
+    <script type="importmap">
+        {
+            "imports": {
+                "three": "https://unpkg.com/three@0.128.0/build/three.module.js",
+                "three/addons/": "https://unpkg.com/three@0.128.0/examples/jsm/"
+            }
+        }
+    </script>
+
+    <script type="module">
+        // ================================================================
+        // 模块导入
+        // ================================================================
+        import * as THREE from 'three';
+        import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+        import { CSS2DRenderer, CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js';
+
+        // ================================================================
+        // 1. 地名翻译工具函数
+        // ================================================================
+        function translatePlaceName(place) {
+            if (!place) return '未知地点';
+
+            let coreName = place;
+            let distance = '';
+            let direction = '';
+
+            const distMatch = place.match(/^([\d.]+)\s+km\s+(N|S|E|W|NE|NW|SE|SW|NNE|ENE|ESE|SSE|SSW|WSW|WNW)\s+of\s+/i);
+            if (distMatch) {
+                distance = distMatch[1] + '公里';
+                const dirMap = {
+                    'N': '北方向',
+                    'S': '南方向',
+                    'E': '东方向',
+                    'W': '西方向',
+                    'NE': '东北方向',
+                    'NW': '西北方向',
+                    'SE': '东南方向',
+                    'SW': '西南方向',
+                    'NNE': '东北偏北方向',
+                    'ENE': '东北偏东方向',
+                    'ESE': '东南偏东方向',
+                    'SSE': '东南偏南方向',
+                    'SSW': '西南偏南方向',
+                    'WSW': '西南偏西方向',
+                    'WNW': '西北偏西方向'
+                };
+                direction = dirMap[distMatch[2].toUpperCase()] || distMatch[2];
+                coreName = place.substring(distMatch[0].length);
+            }
+
+            coreName = coreName.replace(/\s+region$/i, '').trim();
+
+            if (coreName.includes(',')) {
+                const parts = coreName.split(',');
+                coreName = parts[0].trim();
+                if (coreName.length < 3 && parts.length > 1) {
+                    coreName = parts[1].trim();
+                }
+            }
+
+            if (coreName.includes(' of ')) {
+                const ofParts = coreName.split(' of ');
+                coreName = ofParts[ofParts.length - 1].trim();
+                if (coreName.includes(',')) {
+                    coreName = coreName.split(',')[0].trim();
+                }
+            }
+
+            if (coreName.includes(' of ')) {
+                const ofParts = coreName.split(' of ');
+                coreName = ofParts[ofParts.length - 1].trim();
+                if (coreName.includes(',')) {
+                    coreName = coreName.split(',')[0].trim();
+                }
+            }
+
+            if (!coreName || coreName.length < 2) {
+                const parts = place.split(',');
+                if (parts.length > 0) {
+                    coreName = parts[0].trim();
+                    if (coreName.includes(' of ')) {
+                        const ofParts = coreName.split(' of ');
+                        coreName = ofParts[ofParts.length - 1].trim();
+                    }
+                }
+            }
+
+            if (coreName && coreName.includes(' of ')) {
+                const ofParts = coreName.split(' of ');
+                coreName = ofParts[ofParts.length - 1].trim();
+            }
+
+            const cityTranslations = {
+                'Tokyo': '东京都',
+                'Osaka': '大阪市',
+                'Nagoya': '名古屋市',
+                'Sapporo': '札幌市',
+                'Fukuoka': '福冈市',
+                'Sendai': '仙台市',
+                'Hiroshima': '广岛市',
+                'Kyoto': '京都市',
+                'Kobe': '神户市',
+                'Yokohama': '横滨市',
+                'Nagasaki': '长崎市',
+                'Kumamoto': '熊本市',
+                'Kagoshima': '鹿儿岛市',
+                'Niigata': '新潟市',
+                'Okayama': '冈山市',
+                'Hamamatsu': '滨松市',
+                'Kitakyushu': '北九州市',
+                'Hakodate': '函馆市',
+                'Naha': '那霸市',
+                'Seoul': '首尔市',
+                'Busan': '釜山市',
+                'Incheon': '仁川市',
+                'Beijing': '北京市',
+                'Shanghai': '上海市',
+                'Guangzhou': '广州市',
+                'Shenzhen': '深圳市',
+                'Chengdu': '成都市',
+                'Chongqing': '重庆市',
+                'Wuhan': '武汉市',
+                'Nanjing': '南京市',
+                'Hangzhou': '杭州市',
+                'Xian': '西安市',
+                'Tianjin': '天津市',
+                'Shenyang': '沈阳市',
+                'Dalian': '大连市',
+                'Qingdao': '青岛市',
+                'Xiamen': '厦门市',
+                'Fuzhou': '福州市',
+                'Nanning': '南宁市',
+                'Guiyang': '贵阳市',
+                'Kunming': '昆明市',
+                'Lhasa': '拉萨市',
+                'Urumqi': '乌鲁木齐市',
+                'Harbin': '哈尔滨市',
+                'Changchun': '长春市',
+                'Jilin': '吉林市',
+                'Taibei': '台北市',
+                'Gaoxiong': '高雄市',
+                'Taizhong': '台中市',
+                'Liuyang': '浏阳市',
+                'Changsha': '长沙市',
+                'Guangxi': '广西壮族自治区',
+                'Sichuan': '四川省',
+                'Japan': '日本',
+                'Indonesia': '印度尼西亚',
+                'Chile': '智利',
+                'California': '加利福尼亚州',
+                'Philippines': '菲律宾',
+                'Tonga': '汤加',
+                'Papua New Guinea': '巴布亚新几内亚',
+                'Mexico': '墨西哥',
+                'Peru': '秘鲁',
+                'New Zealand': '新西兰',
+                'Kermadec Islands': '克马德克群岛',
+                'Italy': '意大利',
+                'Sicily': '西西里岛',
+                'Turkey': '土耳其',
+                'Iran': '伊朗',
+                'Russia': '俄罗斯',
+                'Bhutan': '不丹',
+                'Fiji Islands': '斐济群岛',
+                'The Geysers': '间歇泉地区',
+                'South Sandwich Islands': '南桑威奇群岛',
+                'El Salvador': '萨尔瓦多',
+                'Greece': '希腊',
+                'Saint Helena': '圣赫勒拿',
+                'Hawaii': '夏威夷',
+                'Alaska': '阿拉斯加',
+                'Guam': '关岛',
+                'Taiwan': '台湾',
+                'Honshu': '本州',
+                'Sumatra': '苏门答腊',
+                'Java': '爪哇',
+                'Bali': '巴厘岛',
+                'Luzon': '吕宋',
+                'Mindanao': '棉兰老岛',
+                'Kyushu': '九州',
+                'Shikoku': '四国',
+                'Hokkaido': '北海道',
+                'Sakhalin': '库页岛',
+                'Kamchatka': '堪察加半岛',
+                'Kuril Islands': '千岛群岛',
+                'Aleutian Islands': '阿留申群岛',
+                'Andaman Islands': '安达曼群岛',
+                'Nicobar Islands': '尼科巴群岛',
+                'Marianas': '马里亚纳群岛',
+                'Palau': '帕劳',
+                'Solomon Islands': '所罗门群岛',
+                'Vanuatu': '瓦努阿图',
+                'Fiji': '斐济',
+                'Samoa': '萨摩亚',
+                'Kermadec': '克马德克',
+                'Macquarie': '麦夸里',
+                'Bouvet': '布韦岛',
+                'Crozet': '克罗泽群岛',
+                'Kerguelen': '凯尔盖朗群岛',
+                'Heard': '赫德岛',
+                'McDonald': '麦克唐纳群岛',
+                'Campbell': '坎贝尔',
+                'Antipodes': '安蒂波德斯群岛',
+                'Bounty': '邦蒂群岛',
+                'Chatham': '查塔姆群岛',
+                'Gough': '高夫岛',
+                'Tristan da Cunha': '特里斯坦-达库尼亚',
+                'South Georgia': '南乔治亚岛',
+                'Sandwich': '桑威奇',
+                'Mariana': '马里亚纳',
+                'Izu': '伊豆',
+                'Bonin': '小笠原',
+                'Volcano': '火山',
+                'Ryukyu': '琉球',
+                'Okinawa': '冲绳',
+                'Kastri': '卡斯特里',
+                'Anza': '安扎',
+                'Chalatenango': '查拉特南戈',
+                'Georgetown': '乔治敦',
+                'Loma': '洛马',
+                'Belu': '贝卢',
+                'White': '怀特',
+                'Mentone': '门通市',
+                'San Simeon': '圣西蒙',
+                'Punakha': '普那卡',
+                'Nikol': '尼古拉',
+                'Joh': '约赫',
+                'Cob': '科布',
+                'Petropavlovsk-Kamchatsky': '彼得罗巴甫洛夫斯克',
+                'Severo-Kuril\'sk': '北库里尔斯克',
+                'Boca de Yuma': '博卡德尤马',
+                'Charlotte Amalie': '夏洛特阿马利亚',
+                'New York': '纽约市',
+                'Los Angeles': '洛杉矶市',
+                'Chicago': '芝加哥市',
+                'Houston': '休斯顿市',
+                'San Francisco': '旧金山市',
+                'Seattle': '西雅图市',
+                'Boston': '波士顿市',
+                'Washington': '华盛顿市',
+                'Miami': '迈阿密市',
+                'Toronto': '多伦多市',
+                'Vancouver': '温哥华市',
+                'Montreal': '蒙特利尔市',
+                'Mexico City': '墨西哥城',
+                'Sao Paulo': '圣保罗市',
+                'Rio de Janeiro': '里约热内卢市',
+                'Buenos Aires': '布宜诺斯艾利斯市',
+                'Lima': '利马市',
+                'Santiago': '圣地亚哥市',
+                'Bogota': '波哥大市',
+                'Caracas': '加拉加斯市',
+                'Havana': '哈瓦那市',
+                'San Jose': '圣何塞市',
+                'Panama City': '巴拿马城',
+                'Quito': '基多市',
+                'La Paz': '拉巴斯市',
+                'Asuncion': '亚松森市',
+                'Montevideo': '蒙得维的亚市',
+                'Sydney': '悉尼市',
+                'Melbourne': '墨尔本市',
+                'Brisbane': '布里斯班市',
+                'Perth': '珀斯市',
+                'Auckland': '奥克兰市',
+                'Wellington': '惠灵顿市',
+                'Christchurch': '基督城市',
+                'Suva': '苏瓦市',
+                'Port Moresby': '莫尔兹比港',
+                'Cape Town': '开普敦市',
+                'Johannesburg': '约翰内斯堡市',
+                'Nairobi': '内罗毕市',
+                'Cairo': '开罗市',
+                'Algiers': '阿尔及尔市',
+                'Casablanca': '卡萨布兰卡市',
+                'Tripoli': '的黎波里市',
+                'Tunis': '突尼斯市',
+                'Addis Ababa': '亚的斯亚贝巴市',
+            };
+
+            let translated = coreName;
+            for (const [eng, chn] of Object.entries(cityTranslations)) {
+                if (coreName.toLowerCase() === eng.toLowerCase()) {
+                    translated = chn;
+                    break;
+                }
+            }
+
+            if (translated === coreName) {
+                for (const [eng, chn] of Object.entries(cityTranslations)) {
+                    if (coreName.toLowerCase().includes(eng.toLowerCase()) && eng.length > 2) {
+                        translated = translated.replace(new RegExp(eng, 'gi'), chn);
+                        break;
+                    }
+                }
+            }
+
+            if (translated === coreName && coreName.length > 2) {
+                for (const [eng, chn] of Object.entries(cityTranslations)) {
+                    if (place.toLowerCase().includes(eng.toLowerCase())) {
+                        translated = chn;
+                        break;
+                    }
+                }
+            }
+
+            if (translated === coreName && coreName.includes(' ')) {
+                const firstWord = coreName.split(' ')[0];
+                if (firstWord && firstWord.length > 1) {
+                    translated = firstWord;
+                }
+            }
+
+            if (distance && direction && translated !== coreName) {
+                if (!place.includes('公里')) {
+                    return `${distance} ${direction} ${translated}`;
+                }
+                return translated;
+            }
+
+            if (distance && direction && translated === coreName) {
+                const shortMatch = place.match(/(?:of|of the)\s+([A-Za-z\s]+?)(?:,|\s+region|$)/i);
+                if (shortMatch) {
+                    let shortName = shortMatch[1].trim();
+                    for (const [eng, chn] of Object.entries(cityTranslations)) {
+                        if (shortName.toLowerCase().includes(eng.toLowerCase())) {
+                            shortName = shortName.replace(new RegExp(eng, 'gi'), chn);
+                            break;
+                        }
+                    }
+                    if (shortName !== shortMatch[1]) {
+                        return `${distance} ${direction} ${shortName}`;
+                    }
+                    const firstWord = shortName.split(' ')[0];
+                    if (firstWord && firstWord.length > 1) {
+                        return `${distance} ${direction} ${firstWord}`;
+                    }
+                }
+                return `${distance} ${direction} ${translated}`;
+            }
+
+            if (translated && translated !== coreName) {
+                return translated;
+            }
+
+            const lastPart = place.split(',').map(s => s.trim()).filter(s => s.length > 0);
+            if (lastPart.length > 0) {
+                let last = lastPart[lastPart.length - 1];
+                if (last.includes(' of ')) {
+                    const ofParts = last.split(' of ');
+                    last = ofParts[ofParts.length - 1].trim();
+                }
+                if (last.includes(' of ')) {
+                    const ofParts = last.split(' of ');
+                    last = ofParts[ofParts.length - 1].trim();
+                }
+                if (last.includes(',')) {
+                    last = last.split(',')[0].trim();
+                }
+                if (last && last.length > 1 && !last.match(/^[\d.]+$/)) {
+                    for (const [eng, chn] of Object.entries(cityTranslations)) {
+                        if (last.toLowerCase().includes(eng.toLowerCase())) {
+                            last = last.replace(new RegExp(eng, 'gi'), chn);
+                            break;
+                        }
+                    }
+                    if (distance && direction && last !== '未知地点') {
+                        return `${distance} ${direction} ${last}`;
+                    }
+                    return last;
+                }
+            }
+
+            return coreName || place.substring(0, 20);
+        }
+
+        // ================================================================
+        // 2. 时间格式化工具
+        // ================================================================
+
+        function formatBeijingTime(timestamp) {
+            const date = new Date(timestamp);
+            const beijingTime = new Date(date.getTime() + (8 * 60 * 60 * 1000));
+            const year = beijingTime.getUTCFullYear();
+            const month = String(beijingTime.getUTCMonth() + 1).padStart(2, '0');
+            const day = String(beijingTime.getUTCDate()).padStart(2, '0');
+            const hours = String(beijingTime.getUTCHours()).padStart(2, '0');
+            const minutes = String(beijingTime.getUTCMinutes()).padStart(2, '0');
+            const seconds = String(beijingTime.getUTCSeconds()).padStart(2, '0');
+            return `${year}-${month}-${day} ${hours}:${minutes}:${seconds}`;
+        }
+
+        function getCurrentBeijingTime() {
+            const now = new Date();
+            const beijingTime = new Date(now.getTime() + (8 * 60 * 60 * 1000));
+            const year = beijingTime.getUTCFullYear();
+            const month = String(beijingTime.getUTCMonth() + 1).padStart(2, '0');
+            const day = String(beijingTime.getUTCDate()).padStart(2, '0');
+            const hours = String(beijingTime.getUTCHours()).padStart(2, '0');
+            const minutes = String(beijingTime.getUTCMinutes()).padStart(2, '0');
+            const seconds = String(beijingTime.getUTCSeconds()).padStart(2, '0');
+            return `${year}-${month}-${day} ${hours}:${minutes}:${seconds}`;
+        }
+
+        // ================================================================
+        // 3. Three.js 3D 场景初始化
+        // ================================================================
+
+        const container = document.getElementById('canvas-container');
+        const scene = new THREE.Scene();
+        scene.background = new THREE.Color(0x000000);
+        scene.fog = new THREE.FogExp2(0x000000, 0.0003);
+
+        const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 2000);
+        camera.position.set(0, 2, 14);
+        camera.lookAt(0, -1, 0);
+
+        const renderer = new THREE.WebGLRenderer({ antialias: true });
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.setPixelRatio(window.devicePixelRatio);
+        container.appendChild(renderer.domElement);
+
+        const labelRenderer = new CSS2DRenderer();
+        labelRenderer.setSize(window.innerWidth, window.innerHeight);
+        labelRenderer.domElement.style.position = 'absolute';
+        labelRenderer.domElement.style.top = '0px';
+        labelRenderer.domElement.style.left = '0px';
+        labelRenderer.domElement.style.pointerEvents = 'none';
+        container.appendChild(labelRenderer.domElement);
+
+        const controls = new OrbitControls(camera, renderer.domElement);
+        controls.enableDamping = true;
+        controls.dampingFactor = 0.05;
+        controls.autoRotate = false;
+        controls.enableZoom = true;
+        controls.target.set(0, -1, 0);
+
+        // ================================================================
+        // 4. 星星粒子背景
+        // ================================================================
+
+        const starGeometry = new THREE.BufferGeometry();
+        const starCount = 2500;
+        const starPositions = new Float32Array(starCount * 3);
+        for (let i = 0; i < starCount; i++) {
+            starPositions[i * 3] = (Math.random() - 0.5) * 2000;
+            starPositions[i * 3 + 1] = (Math.random() - 0.5) * 1200;
+            starPositions[i * 3 + 2] = (Math.random() - 0.5) * 800 - 300;
+        }
+        starGeometry.setAttribute('position', new THREE.BufferAttribute(starPositions, 3));
+        const starMaterial = new THREE.PointsMaterial({
+            color: 0xFFFFFF,
+            size: 0.5,
+            transparent: true,
+            opacity: 0.8,
+            blending: THREE.AdditiveBlending,
+            sizeAttenuation: true
+        });
+        const stars = new THREE.Points(starGeometry, starMaterial);
+        scene.add(stars);
+
+        const starGeometry2 = new THREE.BufferGeometry();
+        const starCount2 = 600;
+        const starPositions2 = new Float32Array(starCount2 * 3);
+        for (let i = 0; i < starCount2; i++) {
+            starPositions2[i * 3] = (Math.random() - 0.5) * 1800;
+            starPositions2[i * 3 + 1] = (Math.random() - 0.5) * 1000;
+            starPositions2[i * 3 + 2] = (Math.random() - 0.5) * 600 - 250;
+        }
+        starGeometry2.setAttribute('position', new THREE.BufferAttribute(starPositions2, 3));
+        const starMaterial2 = new THREE.PointsMaterial({
+            color: 0xFFFFFF,
+            size: 0.8,
+            transparent: true,
+            opacity: 0.9,
+            blending: THREE.AdditiveBlending,
+            sizeAttenuation: true
+        });
+        const stars2 = new THREE.Points(starGeometry2, starMaterial2);
+        scene.add(stars2);
+
+        // ================================================================
+        // 5. 地球模型（缩小 + 上移）
+        // ================================================================
+
+        const EARTH_Y_OFFSET = -1.3; // 地球Y轴偏移量（上移）
+
+        // ★ 地球缩小到 4
+        const earthGeometry = new THREE.SphereGeometry(4, 128, 128);
+        const textureLoader = new THREE.TextureLoader();
+        const earthTexture = textureLoader.load('https://threejs.org/examples/textures/planets/earth_atmos_2048.jpg');
+        const earthMaterial = new THREE.MeshStandardMaterial({
+            map: earthTexture,
+            roughness: 0.5,
+            metalness: 0.05,
+            emissive: new THREE.Color(0x1a2a3a),
+            emissiveIntensity: 0.1,
+            transparent: true,
+            opacity: 1.0
+        });
+        const earth = new THREE.Mesh(earthGeometry, earthMaterial);
+        earth.position.y = EARTH_Y_OFFSET;
+        scene.add(earth);
+
+        // 大气层光晕（同步缩小 + 上移）
+        const atmosGeometry = new THREE.SphereGeometry(4.06, 64, 64);
+        const atmosMaterial = new THREE.MeshPhongMaterial({
+            color: 0xbee0d0,
+            transparent: true,
+            opacity: 0.2,
+            side: THREE.BackSide
+        });
+        const atmosphere = new THREE.Mesh(atmosGeometry, atmosMaterial);
+        atmosphere.position.y = EARTH_Y_OFFSET;
+        scene.add(atmosphere);
+
+        // ---- 灯光 ----
+        const ambientLight = new THREE.AmbientLight(0x404060, 0.6);
+        scene.add(ambientLight);
+        const dirLight = new THREE.DirectionalLight(0xFFFFFF, 1.1);
+        dirLight.position.set(5, 10, 7);
+        scene.add(dirLight);
+        const backLight = new THREE.PointLight(0x4466aa, 0.3);
+        backLight.position.set(-3, -1, -5);
+        scene.add(backLight);
+
+        // ================================================================
+        // 6. 坐标转换工具
+        // ================================================================
+
+        function llToXYZ(lng, lat, radius = 4.08, yOffset = EARTH_Y_OFFSET) {
+            const phi = (90 - lat) * Math.PI / 180;
+            const theta = (lng + 180) * Math.PI / 180;
+            const x = -radius * Math.sin(phi) * Math.cos(theta);
+            const y = radius * Math.cos(phi) + yOffset;
+            const z = radius * Math.sin(phi) * Math.sin(theta);
+            return new THREE.Vector3(x, y, z);
+        }
+
+        // ================================================================
+        // 7. 全局状态变量
+        // ================================================================
+
+        let quakeMarkers = [];
+        let earthquakeData = [];
+        let currentFilter = "all";
+        let frequencyChart = null;
+        let depthLines = [];
+        let isDepthVisible = false;
+        const depthLineGroup = new THREE.Group();
+        scene.add(depthLineGroup);
+
+        // ================================================================
+        // 8. 数据计算函数
+        // ================================================================
+
+        function calculateFrequencyGrid(data, gridSize = 15) {
+            const freqMap = new Map();
+            const avgMagMap = new Map();
+
+            data.forEach(q => {
+                const lngIdx = Math.floor((q.lng + 180) / gridSize);
+                const latIdx = Math.floor((q.lat + 90) / gridSize);
+                const key = `${lngIdx},${latIdx}`;
+
+                freqMap.set(key, (freqMap.get(key) || 0) + 1);
+
+                const currentMagSum = avgMagMap.get(key) || { sum: 0, count: 0 };
+                currentMagSum.sum += q.mag;
+                currentMagSum.count += 1;
+                avgMagMap.set(key, currentMagSum);
+            });
+
+            const scatterData = [];
+            for (const [key, freq] of freqMap) {
+                const [lngIdx, latIdx] = key.split(',').map(Number);
+                const centerLng = lngIdx * gridSize + gridSize / 2 - 180;
+                const centerLat = latIdx * gridSize + gridSize / 2 - 90;
+                const avgMagData = avgMagMap.get(key);
+                const avgMag = avgMagData ? avgMagData.sum / avgMagData.count : 0;
+                scatterData.push({
+                    value: [centerLng, centerLat, freq, avgMag],
+                    frequency: freq
+                });
+            }
+            return scatterData;
+        }
+
+        function getColorByMagnitude(mag) {
+            if (mag >= 5) return '#EA601D';
+            if (mag >= 4) return '#F4AB1D';
+            if (mag >= 3) return '#8BC661';
+            return '#FCFAE3';
+        }
+
+        function getColorByFrequency(freq, maxFreq) {
+            const ratio = freq / maxFreq;
+            if (ratio < 0.10) return '#FCFAE3';
+            if (ratio < 0.20) return '#8BC661';
+            if (ratio < 0.40) return '#F4AB1D';
+            return '#EA601D';
+        }
+
+        // ================================================================
+        // 9. ECharts 频率散点图
+        // ================================================================
+
+        function initFrequencyChart() {
+            const chartDom = document.getElementById('frequencyScatter');
+            frequencyChart = echarts.init(chartDom);
+            frequencyChart.setOption({
+                backgroundColor: 'transparent',
+                grid: { left: '8%', right: '5%', top: '10%', bottom: '8%', containLabel: true },
+                xAxis: {
+                    name: '经度 (°)',
+                    nameTextStyle: { color: 'rgba(255,255,255,0.6)', fontSize: 9 },
+                    axisLabel: { color: 'rgba(255,255,255,0.5)', fontSize: 8, interval: 30 },
+                    axisLine: { lineStyle: { color: 'rgba(255,255,255,0.15)' } },
+                    min: -180,
+                    max: 180,
+                    splitLine: { lineStyle: { color: 'rgba(255,255,255,0.06)' } }
+                },
+                yAxis: {
+                    name: '纬度 (°)',
+                    nameTextStyle: { color: 'rgba(255,255,255,0.6)', fontSize: 9 },
+                    axisLabel: { color: 'rgba(255,255,255,0.5)', fontSize: 8 },
+                    axisLine: { lineStyle: { color: 'rgba(255,255,255,0.15)' } },
+                    min: -90,
+                    max: 90,
+                    splitLine: { lineStyle: { color: 'rgba(255,255,255,0.06)' } }
+                },
+                tooltip: {
+                    trigger: 'item',
+                    backgroundColor: 'rgba(51,51,51,0.7)',
+                    backdropFilter: 'blur(20px)',
+                    borderColor: 'rgba(255,255,255,0.15)',
+                    borderWidth: 1,
+                    textStyle: { color: '#FFFFFF', fontSize: 11 },
+                    formatter: (params) =>
+                        `<div style="font-weight:bold;">区域中心</div>
+                         <div>经度: ${params.data.value[0].toFixed(1)}°</div>
+                         <div>纬度: ${params.data.value[1].toFixed(1)}°</div>
+                         <div>频率: <span style="color:#8BC661;">${params.data.value[2]} 次</span></div>
+                         <div>平均震级: M ${params.data.value[3].toFixed(1)}</div>`
+                },
+                series: [{
+                    name: '地震频率分布',
+                    type: 'scatter',
+                    data: [],
+                    symbolSize: (val) => Math.min(28, Math.max(6, 6 + Math.log2(val[2] + 1) * 5)),
+                    itemStyle: {
+                        borderColor: 'rgba(255,255,255,0.25)',
+                        borderWidth: 0.5
+                    },
+                    emphasis: {
+                        scale: 1.3,
+                        label: {
+                            show: true,
+                            formatter: (params) => `${params.data.value[2]}次`,
+                            position: 'top',
+                            textStyle: { fontSize: 9, color: '#FFFFFF' }
+                        }
+                    }
+                }]
+            });
+        }
+
+        function updateFrequencyChart() {
+            if (!frequencyChart) return;
+            let displayData = earthquakeData;
+            if (currentFilter === '5') displayData = earthquakeData.filter(e => e.mag >= 5);
+            if (currentFilter === '4') displayData = earthquakeData.filter(e => e.mag >= 4);
+
+            const gridData = calculateFrequencyGrid(displayData, 15);
+            const maxFreq = Math.max(...gridData.map(d => d.frequency), 1);
+            const seriesData = gridData.map(item => ({
+                value: item.value,
+                frequency: item.frequency,
+                itemStyle: { color: getColorByFrequency(item.frequency, maxFreq) }
+            }));
+
+            document.getElementById('pointCount').innerText = `${seriesData.length} 个区域`;
+            frequencyChart.setOption({ series: [{ data: seriesData }] });
+        }
+
+        // ================================================================
+        // 10. UI 更新函数
+        // ================================================================
+
+        function updateTopRegions() {
+            const regionCount = new Map();
+            earthquakeData.forEach(q => {
+                let region = translatePlaceName(q.place);
+                if (region.length > 20) region = region.substring(0, 18) + '…';
+                regionCount.set(region, (regionCount.get(region) || 0) + 1);
+            });
+
+            const sorted = Array.from(regionCount.entries()).sort((a, b) => b[1] - a[1]).slice(0, 5);
+            const container = document.getElementById('topRegionList');
+
+            if (sorted.length === 0) {
+                container.innerHTML = '<div style="text-align:center; padding:10px; color:rgba(255,255,255,0.6);">暂无数据</div>';
+                return;
+            }
+
+            container.innerHTML = sorted.map(([region, count], idx) =>
+                `<div class="rank-item">
+                    <div class="rank-number ${idx === 0 ? 'top1' : idx === 1 ? 'top2' : idx === 2 ? 'top3' : ''}">${idx + 1}</div>
+                    <div class="rank-info">
+                        <div class="rank-region">${region}</div>
+                        <div class="rank-stats">地震频次</div>
+                    </div>
+                    <div class="rank-count">${count}次</div>
+                </div>`
+            ).join('');
+        }
+
+        function performSearch() {
+            const keyword = document.getElementById('searchInput').value.trim().toLowerCase();
+            const resultsContainer = document.getElementById('searchResults');
+
+            if (!keyword) {
+                resultsContainer.classList.remove('show');
+                return;
+            }
+
+            const filtered = earthquakeData.filter(q =>
+                q.place.toLowerCase().includes(keyword) ||
+                translatePlaceName(q.place).toLowerCase().includes(keyword)
+            );
+
+            if (filtered.length === 0) {
+                resultsContainer.innerHTML = '<div class="no-result">未找到相关地震记录，试试其他关键词吧</div>';
+                resultsContainer.classList.add('show');
+                return;
+            }
+
+            resultsContainer.innerHTML = filtered.slice(0, 15).map(q =>
+                `<div class="search-result-item" data-lng="${q.lng}" data-lat="${q.lat}" data-place="${q.place}" data-mag="${q.mag}" data-time="${q.time}" data-depth="${q.depth}">
+                    <div class="result-info">
+                        <div class="result-location">${translatePlaceName(q.place)}</div>
+                        <div class="result-meta">${formatBeijingTime(q.time)} | 深度: ${q.depth.toFixed(0)} 公里</div>
+                    </div>
+                    <div class="result-mag">M ${q.mag.toFixed(1)}</div>
+                </div>`
+            ).join('');
+
+            resultsContainer.classList.add('show');
+
+            document.querySelectorAll('.search-result-item').forEach(item => {
+                item.addEventListener('click', () => {
+                    const lng = parseFloat(item.dataset.lng);
+                    const lat = parseFloat(item.dataset.lat);
+                    const pos = llToXYZ(lng, lat, 4.2);
+                    controls.target.copy(pos);
+                    camera.position.copy(pos.clone().multiplyScalar(1.8));
+                    camera.position.y += 0.3;
+                    controls.update();
+                    resultsContainer.classList.remove('show');
+                    showToast(`已定位到: ${translatePlaceName(item.dataset.place)} | M ${item.dataset.mag}`);
+                });
+            });
+        }
+
+        // ================================================================
+        // 11. 数据获取（USGS API）
+        // ================================================================
+
+        async function fetchEarthquakes() {
+            const dayUrl = "https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/all_day.geojson";
+            try {
+                const response = await fetch(dayUrl);
+                const data = await response.json();
+
+                earthquakeData = data.features.map(f => ({
+                    mag: f.properties.mag,
+                    place: f.properties.place,
+                    time: f.properties.time,
+                    depth: f.geometry.coordinates[2],
+                    lng: f.geometry.coordinates[0],
+                    lat: f.geometry.coordinates[1],
+                    id: f.id,
+                }));
+
+                earthquakeData.sort((a, b) => b.time - a.time);
+                updateUI();
+                updateEarthMarkers();
+                updateFrequencyChart();
+                updateTopRegions();
+                updateDepthLines();
+            } catch (e) {
+                console.warn("真实数据获取失败，使用模拟数据", e);
+                generateMockData();
+            }
+        }
+
+        function generateMockData() {
+            earthquakeData = [];
+            const mockPlaces = ["日本本州东岸", "印度尼西亚苏门答腊", "智利中部", "美国加州", "菲律宾群岛", "汤加群岛", "巴布亚新几内亚", "墨西哥沿岸", "秘鲁海岸", "新西兰克马德克群岛", "中国四川", "意大利西西里岛", "土耳其", "伊朗北部"];
+
+            for (let i = 0; i < 120; i++) {
+                const mag = (Math.random() * 6 + 1).toFixed(1);
+                const depth = Math.random() * 400;
+                let lng, lat;
+
+                if (Math.random() > 0.3) {
+                    lng = (Math.random() * 360 - 180);
+                    if (lng > -130 && lng < -60) lat = 20 + Math.random() * 40;
+                    else if (lng > 130 && lng < 180) lat = 20 + Math.random() * 40;
+                    else if (lng > 60 && lng < 120) lat = -20 - Math.random() * 30;
+                    else lat = (Math.random() - 0.5) * 170;
+                } else {
+                    lng = Math.random() * 360 - 180;
+                    lat = Math.random() * 170 - 85;
+                }
+
+                let place = mockPlaces[Math.floor(Math.random() * mockPlaces.length)];
+                if (Math.random() > 0.5) {
+                    const dist = Math.floor(Math.random() * 100 + 10);
+                    const dirs = ['NW', 'SE', 'NE', 'SW', 'W', 'E', 'N', 'S'];
+                    const dir = dirs[Math.floor(Math.random() * dirs.length)];
+                    place = `${dist} km ${dir} of ${place}`;
+                }
+
+                earthquakeData.push({
+                    mag: parseFloat(mag),
+                    place: place,
+                    time: Date.now() - Math.random() * 86400000 * 7,
+                    depth: depth,
+                    lng: lng,
+                    lat: lat,
+                    id: `mock_${i}`,
+                });
+            }
+
+            earthquakeData.sort((a, b) => b.time - a.time);
+            updateUI();
+            updateEarthMarkers();
+            updateFrequencyChart();
+            updateTopRegions();
+            updateDepthLines();
+        }
+
+        // ================================================================
+        // 12. 主 UI 更新
+        // ================================================================
+
+        function updateUI() {
+            const feltEarthquakes = earthquakeData.filter(e => e.mag >= 3.0);
+            const total = feltEarthquakes.length;
+            const highMag = feltEarthquakes.filter(e => e.mag >= 5).length;
+            const midMag = feltEarthquakes.filter(e => e.mag >= 3 && e.mag < 5).length;
+
+            document.getElementById('totalCount').innerText = total;
+            document.getElementById('highMagCount').innerText = highMag;
+            document.getElementById('midMagCount').innerText = midMag;
+
+            const maxQuake = feltEarthquakes.reduce((max, q) => q.mag > max.mag ? q : max, { mag: 0 });
+            if (maxQuake.mag > 0) {
+                document.getElementById('maxMag').innerHTML = `M ${maxQuake.mag.toFixed(1)}`;
+                document.getElementById('maxLoc').innerText = translatePlaceName(maxQuake.place);
+                document.getElementById('maxTime').innerText = formatBeijingTime(maxQuake.time);
+                window.maxQuakeObj = maxQuake;
+            }
+
+            const shallow = earthquakeData.filter(e => e.depth < 70).length;
+            const mid = earthquakeData.filter(e => e.depth >= 70 && e.depth <= 300).length;
+            const deep = earthquakeData.filter(e => e.depth > 300).length;
+            const totalD = earthquakeData.length;
+            const shallowPct = totalD ? (shallow / totalD * 100) : 0;
+            const midPct = totalD ? (mid / totalD * 100) : 0;
+            const deepPct = totalD ? (deep / totalD * 100) : 0;
+
+            document.getElementById('shallowVal').innerText = shallow;
+            document.getElementById('midVal').innerText = mid;
+            document.getElementById('deepVal').innerText = deep;
+            document.getElementById('depthShallow').style.width = shallowPct + '%';
+            document.getElementById('depthMid').style.width = midPct + '%';
+            document.getElementById('depthDeep').style.width = deepPct + '%';
+
+            renderQuakeList();
+            document.getElementById('navDatetime').innerText = getCurrentBeijingTime();
+        }
+
+        function renderQuakeList() {
+            let filtered = earthquakeData.filter(e => e.mag >= 3.0);
+            if (currentFilter === '5') filtered = filtered.filter(e => e.mag >= 5);
+            if (currentFilter === '4') filtered = filtered.filter(e => e.mag >= 4);
+
+            const latest = filtered.slice(0, 12);
+            const container = document.getElementById('quakeListContainer');
+
+            if (latest.length === 0) {
+                container.innerHTML = '<div style="padding:20px;text-align:center; color:rgba(255,255,255,0.6);">暂无 M ≥ 3.0 的地震数据</div>';
+                return;
+            }
+
+            container.innerHTML = '';
+            latest.forEach(q => {
+                const div = document.createElement('div');
+                div.className = 'quake-item';
+                let magClass = q.mag >= 5 ? 'mag-5plus' : (q.mag >= 4 ? 'mag-4to5' : 'mag-low');
+                div.innerHTML =
+                    `<div class="quake-mag ${magClass}">${q.mag.toFixed(1)}</div>
+                    <div class="quake-info">
+                        <div class="quake-location">${translatePlaceName(q.place)}</div>
+                        <div class="quake-time">${formatBeijingTime(q.time)}</div>
+                    </div>
+                    <div class="quake-depth">${q.depth.toFixed(0)} 公里</div>`;
+                div.addEventListener('click', () => focusOnEarthquake(q));
+                container.appendChild(div);
+            });
+        }
+
+        function focusOnEarthquake(quake) {
+            const pos = llToXYZ(quake.lng, quake.lat, 4.2);
+            controls.target.copy(pos);
+            camera.position.copy(pos.clone().multiplyScalar(1.8));
+            camera.position.y += 0.3;
+            controls.update();
+        }
+
+        // ================================================================
+        // 13. 3D 地震标记更新
+        // ================================================================
+
+        function updateEarthMarkers() {
+            quakeMarkers.forEach(m => {
+                scene.remove(m.mesh);
+                if (m.label) scene.remove(m.label);
+            });
+            quakeMarkers = [];
+
+            let displayData = earthquakeData;
+            if (currentFilter === '5') displayData = earthquakeData.filter(e => e.mag >= 5);
+            if (currentFilter === '4') displayData = earthquakeData.filter(e => e.mag >= 4);
+            displayData = displayData.filter(e => e.mag >= 3.0);
+
+            displayData.forEach(q => {
+                const pos = llToXYZ(q.lng, q.lat, 4.1);
+
+                let colorHex, size;
+                if (q.mag >= 5) { colorHex = 0xEA601D;
+                    size = 0.18; } else if (q.mag >= 4) { colorHex = 0xF4AB1D;
+                    size = 0.16; } else if (q.mag >= 3) { colorHex = 0x8BC661;
+                    size = 0.14; } else { colorHex = 0xFCFAE3;
+                    size = 0.12; }
+
+                const sphereGeo = new THREE.SphereGeometry(size, 16, 16);
+                const material = new THREE.MeshStandardMaterial({
+                    color: colorHex,
+                    emissive: colorHex,
+                    emissiveIntensity: 0.25
+                });
+                const marker = new THREE.Mesh(sphereGeo, material);
+                marker.position.copy(pos);
+                scene.add(marker);
+
+                const div = document.createElement('div');
+                div.textContent = `${q.mag.toFixed(1)}`;
+                const colorStyle = '#' + colorHex.toString(16).padStart(6, '0');
+                div.style.cssText =
+                    `color:#FFFFFF;font-size:11px;font-weight:bold;text-shadow:0 0 8px rgba(0,0,0,0.7);background:rgba(51,51,51,0.45);backdrop-filter:blur(15px);padding:2px 6px;border-radius:20px;border:1px solid ${colorStyle};`;
+
+                const label = new CSS2DObject(div);
+                label.position.copy(pos.clone().multiplyScalar(1.02));
+                scene.add(label);
+
+                quakeMarkers.push({ mesh: marker, label: label, data: q });
+            });
+        }
+
+        // ================================================================
+        // 14. 震源深度可视化
+        // ================================================================
+
+        function updateDepthLines() {
+            while (depthLineGroup.children.length > 0) {
+                depthLineGroup.remove(depthLineGroup.children[0]);
+            }
+            depthLines = [];
+
+            let displayData = earthquakeData;
+            if (currentFilter === '5') displayData = earthquakeData.filter(e => e.mag >= 5);
+            if (currentFilter === '4') displayData = earthquakeData.filter(e => e.mag >= 4);
+            displayData = displayData.filter(e => e.mag >= 3.0);
+
+            const maxLines = 50;
+            const dataToShow = displayData.slice(0, maxLines);
+
+            dataToShow.forEach(q => {
+                const surfacePos = llToXYZ(q.lng, q.lat, 4.1);
+
+                const depthScale = Math.min(q.depth / 200, 1.0);
+                const radius = 4.1 - depthScale * 1.5;
+                const depthPos = llToXYZ(q.lng, q.lat, radius);
+
+                let glowColor;
+                if (q.depth < 70) {
+                    glowColor = 0xff6633;
+                } else if (q.depth < 300) {
+                    glowColor = 0xff8833;
+                } else {
+                    glowColor = 0xff9933;
+                }
+
+                const points = [surfacePos, depthPos];
+                const geometry = new THREE.BufferGeometry().setFromPoints(points);
+
+                const lineMaterial = new THREE.LineDashedMaterial({
+                    color: glowColor,
+                    dashSize: 0.08,
+                    gapSize: 0.06,
+                    transparent: true,
+                    opacity: isDepthVisible ? 0.8 : 0,
+                    linewidth: 2
+                });
+
+                const line = new THREE.Line(geometry, lineMaterial);
+                line.computeLineDistances();
+                depthLineGroup.add(line);
+                depthLines.push(line);
+
+                const glowLineMaterial = new THREE.LineDashedMaterial({
+                    color: glowColor,
+                    dashSize: 0.10,
+                    gapSize: 0.08,
+                    transparent: true,
+                    opacity: isDepthVisible ? 0.3 : 0,
+                    linewidth: 1
+                });
+                const glowLine = new THREE.Line(geometry.clone(), glowLineMaterial);
+                glowLine.computeLineDistances();
+                depthLineGroup.add(glowLine);
+                depthLines.push(glowLine);
+
+                const coreGeo = new THREE.SphereGeometry(0.06, 12, 12);
+                const coreMat = new THREE.MeshBasicMaterial({
+                    color: glowColor,
+                    transparent: true,
+                    opacity: isDepthVisible ? 0.9 : 0
+                });
+                const core = new THREE.Mesh(coreGeo, coreMat);
+                core.position.copy(depthPos);
+                depthLineGroup.add(core);
+                depthLines.push(core);
+
+                const innerGlowGeo = new THREE.SphereGeometry(0.10, 12, 12);
+                const innerGlowMat = new THREE.MeshBasicMaterial({
+                    color: glowColor,
+                    transparent: true,
+                    opacity: isDepthVisible ? 0.3 : 0,
+                    blending: THREE.AdditiveBlending
+                });
+                const innerGlow = new THREE.Mesh(innerGlowGeo, innerGlowMat);
+                innerGlow.position.copy(depthPos);
+                depthLineGroup.add(innerGlow);
+                depthLines.push(innerGlow);
+
+                const spriteCount = 8;
+                for (let i = 1; i < spriteCount; i++) {
+                    const t = i / spriteCount;
+                    const x = surfacePos.x + (depthPos.x - surfacePos.x) * t;
+                    const y = surfacePos.y + (depthPos.y - surfacePos.y) * t;
+                    const z = surfacePos.z + (depthPos.z - surfacePos.z) * t;
+
+                    const dotGeo = new THREE.SphereGeometry(0.025, 6, 6);
+                    const dotMat = new THREE.MeshBasicMaterial({
+                        color: glowColor,
+                        transparent: true,
+                        opacity: isDepthVisible ? 0.4 : 0
+                    });
+                    const dot = new THREE.Mesh(dotGeo, dotMat);
+                    dot.position.set(x, y, z);
+                    depthLineGroup.add(dot);
+                    depthLines.push(dot);
+                }
+
+                const surfaceDotGeo = new THREE.SphereGeometry(0.04, 8, 8);
+                const surfaceDotMat = new THREE.MeshBasicMaterial({
+                    color: glowColor,
+                    transparent: true,
+                    opacity: isDepthVisible ? 0.3 : 0
+                });
+                const surfaceDot = new THREE.Mesh(surfaceDotGeo, surfaceDotMat);
+                surfaceDot.position.copy(surfacePos);
+                depthLineGroup.add(surfaceDot);
+                depthLines.push(surfaceDot);
+            });
+        }
+
+        // ================================================================
+        // 15. 切换深度可视化
+        // ================================================================
+
+        function toggleDepthVisualization() {
+            isDepthVisible = !isDepthVisible;
+            const btn = document.getElementById('depthToggleBtn');
+
+            if (isDepthVisible) {
+                btn.classList.add('active');
+                btn.innerHTML = '<span>隐藏震源深度</span>';
+
+                earth.material.opacity = 0.2;
+                earth.material.transparent = true;
+                earth.material.needsUpdate = true;
+
+                depthLineGroup.children.forEach(child => {
+                    if (child.type === 'Line') {
+                        child.material.opacity = 0.8;
+                    } else if (child.type === 'Mesh') {
+                        const radius = child.geometry.parameters?.radius || 0;
+                        if (radius > 0.08) {
+                            child.material.opacity = 0.3;
+                        } else if (radius > 0.04) {
+                            child.material.opacity = 0.9;
+                        } else {
+                            child.material.opacity = 0.3;
+                        }
+                    }
+                });
+
+                const targetPos = new THREE.Vector3(0, EARTH_Y_OFFSET, 0);
+                controls.target.copy(targetPos);
+                camera.position.set(5.0, 1.0 + EARTH_Y_OFFSET, 7.0);
+                controls.update();
+
+                
+            } else {
+                btn.classList.remove('active');
+                btn.innerHTML = '<span>显示震源深度</span>';
+
+                earth.material.opacity = 1.0;
+                earth.material.transparent = true;
+                earth.material.needsUpdate = true;
+
+                depthLineGroup.children.forEach(child => {
+                    child.material.opacity = 0;
+                });
+
+               
+            }
+        }
+
+        // ================================================================
+        // 16. Toast 提示
+        // ================================================================
+
+        function showToast(msg) {
+            let toast = document.querySelector('.toast-message');
+            if (toast) toast.remove();
+
+            const div = document.createElement('div');
+            div.className = 'toast-message';
+            div.innerText = msg;
+            document.body.appendChild(div);
+            setTimeout(() => div.remove(), 2000);
+        }
+
+        // ================================================================
+        // 17. 事件绑定
+        // ================================================================
+
+        document.querySelectorAll('.filter-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                currentFilter = btn.getAttribute('data-filter');
+
+                renderQuakeList();
+                updateEarthMarkers();
+                updateFrequencyChart();
+                updateTopRegions();
+                updateDepthLines();
+
+                const feltEarthquakes = earthquakeData.filter(e => e.mag >= 3.0);
+                document.getElementById('totalCount').innerText = feltEarthquakes.length;
+                document.getElementById('highMagCount').innerText = feltEarthquakes.filter(e => e.mag >= 5).length;
+                document.getElementById('midMagCount').innerText = feltEarthquakes.filter(e => e.mag >= 3 && e.mag < 5)
+                    .length;
+            });
+        });
+
+        document.getElementById('locateMaxBtn').addEventListener('click', () => {
+            if (window.maxQuakeObj) focusOnEarthquake(window.maxQuakeObj);
+        });
+
+        document.getElementById('searchBtn').addEventListener('click', performSearch);
+        document.getElementById('searchInput').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') performSearch();
+        });
+
+        document.addEventListener('click', (e) => {
+            if (!e.target.closest('.search-container')) {
+                document.getElementById('searchResults').classList.remove('show');
+            }
+        });
+
+        document.getElementById('depthToggleBtn').addEventListener('click', toggleDepthVisualization);
+
+// ---- 导航菜单 ----
+const navItems = document.querySelectorAll('.nav-item');
+navItems.forEach(item => {
+    item.addEventListener('click', () => {
+        navItems.forEach(i => i.classList.remove('active'));
+        item.classList.add('active');
+
+        const page = item.getAttribute('data-page');
+        if (page === 'home') {
+            controls.target.set(0, EARTH_Y_OFFSET, 0);
+            camera.position.set(0, 2 + EARTH_Y_OFFSET, 14);
+            controls.update();
+        }
+        // 其他页面点击后只切换 active 样式，不做额外操作
+    });
+});
+
+        // ================================================================
+        // 18. 启动与定时任务
+        // ================================================================
+
+        initFrequencyChart();
+        fetchEarthquakes();
+
+        setInterval(() => fetchEarthquakes(), 60000);
+
+        setInterval(() => {
+            document.getElementById('navDatetime').innerText = getCurrentBeijingTime();
+        }, 1000);
+
+        setTimeout(() => {
+            document.getElementById('loading').style.display = 'none';
+        }, 1500);
+
+        // ================================================================
+        // 19. 渲染循环
+        // ================================================================
+
+        function animate() {
+            requestAnimationFrame(animate);
+            controls.update();
+
+            stars.rotation.y += 0.0003;
+            stars.rotation.x += 0.0002;
+            stars2.rotation.y -= 0.0002;
+            stars2.rotation.x += 0.0001;
+
+            renderer.render(scene, camera);
+            labelRenderer.render(scene, camera);
+        }
+        animate();
+
+        // ================================================================
+        // 20. 窗口自适应
+        // ================================================================
+
+        window.addEventListener('resize', () => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            labelRenderer.setSize(window.innerWidth, window.innerHeight);
+            if (frequencyChart) frequencyChart.resize();
+        });
+    </script>
+</body>
+</html>

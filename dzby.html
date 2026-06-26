@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1.0">
+    <title>震识·全景 — 地震本源</title>
+    <link rel="stylesheet" href="./css/dzby.css">
+
+    <link rel="stylesheet" href="./dzcszh.html">
+    <link rel="stylesheet" href="./dzbxzn.html">
+    <link rel="stylesheet" href="./zgmn.html">
+    <link rel="stylesheet" href="./index.html">
+</head>
+<body>
+
+<!-- ===== 导航栏（同学统一版） ===== -->
+<div class="navbar">
+    <div class="logo-area">
+        <span class="logo-text">震识·全景</span>
+    </div>
+        <div class="nav-menu">
+            <a href="index.html" class="nav-item" data-page="home">首页</a>
+            <a href="dzby.html" class="nav-item active" data-page="source">地震本源</a>
+            <a href="zgmn.html" class="nav-item" data-page="data">震感模拟</a>
+            <a href="dzcszh.html" class="nav-item" data-page="simulate">地震次生灾害</a>
+            <a href="dzbxzn.html" class="nav-item" data-page="science">地震避险指南</a>
+        </div>
+    <div class="right-header">
+        <div class="date-time-nav" id="navDatetime"></div>
+        <span class="logo-sub">地震知识与全景数据平台</span>
+    </div>
+</div>
+
+<!-- ===== 主体四栏布局 ===== -->
+<div class="main-layout" id="mainLayout">
+
+    <!-- 左列 -->
+    <div class="col col-left">
+        <div class="panel-card" id="cardStructure">
+            <div class="panel-card-header">
+                <span class="panel-card-icon"></span>
+                <span class="panel-card-title">地球内部结构</span>
+                <span class="panel-mode-btn" id="structureToggle">展开 ›</span>
+            </div>
+            <div class="panel-card-body" id="structureBody"></div>
+        </div>
+        <div class="panel-card" id="cardSeismic">
+            <div class="panel-card-header">
+                <span class="panel-card-icon"></span>
+                <span class="panel-card-title">地震带概览</span>
+                <span class="panel-mode-btn" id="seismicToggle">展开 ›</span>
+            </div>
+            <div class="panel-card-body" id="seismicBody"></div>
+        </div>
+    </div>
+
+    <!-- 中列：地球 -->
+    <div class="col col-earth">
+        <div class="earth-wrap" id="EW">
+            <div class="loader" id="loader">
+                <div class="loader-bw"><div class="loader-b" id="lbar"></div></div>
+                <div class="loader-t" id="ltxt">正在加载地球纹理...</div>
+            </div>
+            <div class="badge" id="badge" style="display:none"></div>
+            <div class="hint">
+                
+            </div>
+        </div>
+        <div class="bar">
+            <div class="bar-inner">
+                <button class="btn" data-m="structure"><div class="btn-i"></div><div class="btn-t">内部结构</div></button>
+                <button class="btn" data-m="seismic"><div class="btn-i"></div><div class="btn-t">地震带</div></button>
+                <button class="btn" data-m="volcano"><div class="btn-i"></div><div class="btn-t">火山分布</div></button>
+                <div class="bar-div"></div>
+                <button class="btn btn-s" id="btnReset" title="重置视角"><div class="btn-i">⌂</div></button>
+                <button class="btn btn-s on" id="btnRot" title="回到自转"><div class="btn-i">○</div></button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 右列 -->
+    <div class="col col-right">
+        <div class="panel-card detail-card" id="panelDetail">
+            <div class="panel-card-header">
+                <span class="panel-card-icon" id="detailIcon"></span>
+                <span class="panel-card-title" id="detailTitle">地球科学导览</span>
+                <span class="detail-back-btn" id="detailBack" style="display:none">‹ 返回</span>
+            </div>
+            <div class="panel-card-body" id="detailBody"></div>
+        </div>
+        <div class="panel-card" id="cardVolcano">
+            <div class="panel-card-header">
+                <span class="panel-card-icon"></span>
+                <span class="panel-card-title">全球火山分布</span>
+                <span class="panel-mode-btn" id="volcanoToggle">展开 ›</span>
+            </div>
+            <div class="panel-card-body" id="volcanoBody"></div>
+        </div>
+    </div>
+
+</div>
+
+<script src="js/data.js"></script>
+<script src="js/origin-ui.js"></script>
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}
+</script>
+<script type="module" src="js/earth.js"></script>
+
+<!-- 导航栏时间 -->
+<script>
+function getCurrentBeijingTime(){
+    const n=new Date(),b=new Date(n.getTime()+(8*60*60*1000));
+    const Y=b.getUTCFullYear(),M=String(b.getUTCMonth()+1).padStart(2,'0'),
+          D=String(b.getUTCDate()).padStart(2,'0'),h=String(b.getUTCHours()).padStart(2,'0'),
+          m=String(b.getUTCMinutes()).padStart(2,'0'),s=String(b.getUTCSeconds()).padStart(2,'0');
+    return `${Y}-${M}-${D} ${h}:${m}:${s}`;
+}
+document.getElementById('navDatetime').innerText=getCurrentBeijingTime();
+setInterval(()=>{document.getElementById('navDatetime').innerText=getCurrentBeijingTime();},1000);
+
+/* 导航点击跳转 */
+document.querySelectorAll('.nav-item').forEach(item=>{
+    item.addEventListener('click',()=>{
+        const page=item.getAttribute('data-page');
+        if(page==='home') window.location.href='index.html';
+        else if(page==='source') { /* 当前页 */ }
+        else if(page==='data') window.location.href='data.html';
+        else if(page==='simulate') window.location.href='simulate.html';
+        else if(page==='science') window.location.href='science.html';
+    });
+});
+</script>
+
+</body>
+</html>

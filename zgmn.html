@@ -1,0 +1,1074 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <title>震识·全景 - 积木城市 · 震感模拟大屏</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <!-- 使用 importmap 加载 Three.js 和 OrbitControls (ES Module) -->
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+      }
+    }
+  </script>
+
+  <!-- ECharts 仍用传统 script 加载 -->
+  <script src="https://cdn.jsdelivr.net/npm/echarts@5.5.0/dist/echarts.min.js"></script>
+  <link rel="stylesheet" href="./css/zgmn.css">
+
+  <link rel="stylesheet" href="./dzcszh.html">
+  <link rel="stylesheet" href="./dzbxzn.html">
+  <link rel="stylesheet" href="./index.html">
+  <link rel="stylesheet" href="./dzby.html">
+</head>
+
+<body>
+    <!-- ===== 顶部导航栏 ===== -->
+    <div class="navbar">
+        <!-- 左侧 Logo -->
+        <div class="logo-area">
+            <span class="logo-text">震识·全景</span>
+        </div>
+
+        <!-- 中间导航菜单 -->
+        <div class="nav-menu">
+            <a href="index.html" class="nav-item" data-page="home">首页</a>
+            <a href="dzby.html" class="nav-item" data-page="source">地震本源</a>
+            <a href="zgmn.html" class="nav-item active" data-page="data">震感模拟</a>
+            <a href="dzcszh.html" class="nav-item" data-page="simulate">地震次生灾害</a>
+            <a href="dzbxzn.html" class="nav-item" data-page="science">地震避险指南</a>
+        </div>
+
+        <!-- 右上角：时间 + 副标题（右侧对齐） -->
+        <div class="right-header">
+            <div class="date-time-nav" id="navDatetime">2026-06-08 02:02:51</div>
+            <span class="logo-sub">地震知识与全景数据平台</span>
+        </div>
+    </div>
+
+  <!-- ===== Three.js 全屏场景 ===== -->
+  <div id="threeContainer"></div>
+
+  <!-- ===== UI 浮层 ===== -->
+  <!-- 状态卡片 -->
+  <div class="status-card ui-layer">
+    <div class="metric">
+      <div class="metric-name">建筑稳定率</div>
+      <div class="metric-num" id="stableRate">100%</div>
+    </div>
+    <div class="metric">
+      <div class="metric-name">受损建筑</div>
+      <div class="metric-num" id="damageCount">0</div>
+    </div>
+    <div class="metric">
+      <div class="metric-name">地表位移</div>
+      <div class="metric-num" id="groundMove">0.00m</div>
+    </div>
+  </div>
+
+  <!-- 左侧面板 -->
+  <div class="left-panel panel ui-layer">
+    <div class="panel-title">地震震级</div>
+    <div id="gaugeMag" class="chart"></div>
+    <div class="panel-title">峰值加速度 PGA</div>
+    <div id="gaugePga" class="chart"></div>
+    <div class="panel-title">地震烈度</div>
+    <div id="gaugeIntensity" class="chart"></div>
+  </div>
+
+  <!-- 右侧面板 -->
+  <div class="right-panel panel ui-layer">
+    <div class="panel-title">震动振幅</div>
+    <div id="ampChart" class="chart"></div>
+    <div class="panel-title">地震波谱分析</div>
+    <div id="spectrumChart" class="chart"></div>
+    <div class="panel-title">震源深度分布</div>
+    <div id="depthChart" class="chart"></div>
+  </div>
+
+  <!-- 警告 -->
+  <div class="warning ui-layer" id="warningText">
+    当前震级较高，积木建筑出现明显破坏
+  </div>
+
+  <!-- 底部控制 -->
+  <div class="bottom-control ui-layer">
+    <div class="control-row">
+      <div class="magnitude-value" id="magDisplay">
+        <span id="magValue">4.0</span>
+      </div>
+      <div class="slider-wrap">
+        <input id="magSlider" type="range" min="0" max="8" step="0.1" value="4.0" />
+        <div class="scale">
+          <span>0</span><span>1</span><span>2</span><span>3</span>
+          <span>4</span><span>5</span><span>6</span><span>7</span><span>8</span>
+        </div>
+      </div>
+    </div>
+    <div class="quake-info">
+      <div class="quake-level" id="quakeLevel">轻震</div>
+      <div class="quake-desc" id="quakeDesc">
+        室内物品摇晃，可能被误认为是卡车经过
+      </div>
+    </div>
+  </div>
+
+  <!-- 导航栏交互脚本 -->
+  <script>
+        // ================================================================
+        // 时间格式化工具
+        // ================================================================
+
+        /** 获取当前北京时间字符串 */
+        function getCurrentBeijingTime() {
+            const now = new Date();
+            const beijingTime = new Date(now.getTime() + (8 * 60 * 60 * 1000));
+            const year = beijingTime.getUTCFullYear();
+            const month = String(beijingTime.getUTCMonth() + 1).padStart(2, '0');
+            const day = String(beijingTime.getUTCDate()).padStart(2, '0');
+            const hours = String(beijingTime.getUTCHours()).padStart(2, '0');
+            const minutes = String(beijingTime.getUTCMinutes()).padStart(2, '0');
+            const seconds = String(beijingTime.getUTCSeconds()).padStart(2, '0');
+            return `${year}-${month}-${day} ${hours}:${minutes}:${seconds}`;
+        }
+
+        // ================================================================
+        // Toast 提示
+        // ================================================================
+
+        function showToast(msg) {
+            let toast = document.querySelector('.toast-message');
+            if (toast) toast.remove();
+
+            const div = document.createElement('div');
+            div.className = 'toast-message';
+            div.innerText = msg;
+            document.body.appendChild(div);
+            setTimeout(() => div.remove(), 2000);
+        }
+
+        // ================================================================
+        // 导航栏点击事件
+        // ================================================================
+
+        const navItems = document.querySelectorAll('.nav-item');
+        navItems.forEach(item => {
+            item.addEventListener('click', () => {
+                navItems.forEach(i => i.classList.remove('active'));
+                item.classList.add('active');
+            
+                const page = item.getAttribute('data-page');
+                if (page === 'home') {
+                    controls.target.set(0, EARTH_Y_OFFSET, 0);
+                    camera.position.set(0, 2 + EARTH_Y_OFFSET, 14);
+                    controls.update();
+                }
+                // 其他页面点击后只切换 active 样式，不做额外操作
+            });
+        });
+
+        // ================================================================
+        // ★★★ 更新时间显示（核心修复）★★★
+        // ================================================================
+
+        // 1. 立即显示当前时间
+        document.getElementById('navDatetime').innerText = getCurrentBeijingTime();
+
+        // 2. 每秒更新一次
+        setInterval(() => {
+            document.getElementById('navDatetime').innerText = getCurrentBeijingTime();
+        }, 1000);
+
+        console.log('导航时间已启动，每秒更新');
+  </script>
+
+  <!-- Three.js 模拟核心模块 -->
+  <script type="module">
+    // ================================================================
+    //  1. 导入 Three.js 和 OrbitControls
+    // ================================================================
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+    // ================================================================
+    //  2. DOM 引用与场景初始化
+    // ================================================================
+    const container = document.getElementById('threeContainer');
+
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x000000);
+    scene.fog = new THREE.Fog(0x070e1f, 42, 110);
+
+    const camera = new THREE.PerspectiveCamera(
+      42,
+      container.clientWidth / container.clientHeight,
+      0.1,
+      1000
+    );
+    camera.position.set(20, 22, 32);
+    camera.lookAt(0, 2, 0);
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false });
+    renderer.setSize(container.clientWidth, container.clientHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.1;
+    container.appendChild(renderer.domElement);
+
+    // ---- OrbitControls (鼠标交互) ----
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.08;
+    controls.maxPolarAngle = Math.PI / 2.05;
+    controls.minDistance = 5;
+    controls.maxDistance = 60;
+    controls.target.set(0, 2, 0);
+    controls.update();
+
+    // ================================================================
+    //  3. 灯光
+    // ================================================================
+    const ambientLight = new THREE.AmbientLight(0x7ecfff, 0.6);
+    scene.add(ambientLight);
+
+    const dirLight = new THREE.DirectionalLight(0xffffff, 1.4);
+    dirLight.position.set(18, 30, 14);
+    dirLight.castShadow = true;
+    dirLight.shadow.mapSize.width = 2048;
+    dirLight.shadow.mapSize.height = 2048;
+    dirLight.shadow.camera.near = 0.5;
+    dirLight.shadow.camera.far = 70;
+    dirLight.shadow.camera.left = -30;
+    dirLight.shadow.camera.right = 30;
+    dirLight.shadow.camera.top = 30;
+    dirLight.shadow.camera.bottom = -30;
+    scene.add(dirLight);
+
+    const fillLight = new THREE.DirectionalLight(0x4488cc, 0.5);
+    fillLight.position.set(-12, 8, -10);
+    scene.add(fillLight);
+
+    const pointLight = new THREE.PointLight(0x00eaff, 1.2, 60);
+    pointLight.position.set(0, 16, 8);
+    scene.add(pointLight);
+
+    // ================================================================
+    //  4. 地面与网格
+    // ================================================================
+    const groundGroup = new THREE.Group();
+    scene.add(groundGroup);
+
+    const groundMat = new THREE.MeshStandardMaterial({
+      color: 0x10283a,
+      roughness: 0.8,
+      metalness: 0.1,
+    });
+    const ground = new THREE.Mesh(new THREE.BoxGeometry(44, 0.5, 36), groundMat);
+    ground.position.y = -0.25;
+    ground.receiveShadow = true;
+    groundGroup.add(ground);
+
+    const grid = new THREE.GridHelper(44, 44, 0x00d9ff, 0x17445a);
+    grid.position.y = 0.02;
+    groundGroup.add(grid);
+
+    const roadMat = new THREE.MeshStandardMaterial({
+      color: 0x09121e,
+      roughness: 0.9,
+    });
+
+    function createRoad(x, z, w, d) {
+      const road = new THREE.Mesh(new THREE.BoxGeometry(w, 0.04, d), roadMat);
+      road.position.set(x, 0.04, z);
+      groundGroup.add(road);
+    }
+    createRoad(0, 0, 44, 1.2);
+    createRoad(0, -9, 44, 1.6);
+    createRoad(0, 9, 44, 1.6);
+    createRoad(-10, 0, 1.8, 36);
+    createRoad(10, 0, 1.8, 36);
+
+    // ================================================================
+    //  5. 积木城市
+    // ================================================================
+    const cityGroup = new THREE.Group();
+    scene.add(cityGroup);
+
+    const buildings = [];
+    const blockPieces = [];
+    let tallestBuilding = null;
+    let tallestHeight = 0;
+
+    // const colors = [0x8bc661, 0xf4ab1d, 0xea601d, 0x3189cb, 0xff6a3d];
+    const colors = [0x147cff, 0x00d9ff, 0x26ffb2, 0xffcc33, 0xff6a3d];  
+
+    function createBuilding(x, z, width, depth, floors) {
+      const group = new THREE.Group();
+      group.position.set(x, 0, z);
+
+      const color = colors[Math.floor(Math.random() * colors.length)];
+      const mat = new THREE.MeshStandardMaterial({
+        color,
+        roughness: 0.45,
+        metalness: 0.15,
+        emissive: color,
+        emissiveIntensity: 0.02,
+      });
+
+      const lineMat = new THREE.MeshBasicMaterial({
+        color: 0xbdf7ff,
+        transparent: true,
+        opacity: 0.28,
+      });
+
+      const blocks = [];
+      for (let i = 0; i < floors; i++) {
+        const h = 0.52;
+        const cube = new THREE.Mesh(
+          new THREE.BoxGeometry(width, h, depth),
+          mat.clone()
+        );
+        cube.position.y = h / 2 + i * h;
+        cube.castShadow = true;
+        cube.receiveShadow = true;
+        cube.userData = {
+          originalLocal: cube.position.clone(),
+          fallen: false,
+          velocity: new THREE.Vector3(),
+          rotateSpeed: new THREE.Vector3(),
+          floorIndex: i,
+        };
+
+        const edges = new THREE.EdgesGeometry(cube.geometry);
+        const line = new THREE.LineSegments(edges, lineMat);
+        cube.add(line);
+
+        group.add(cube);
+        blockPieces.push(cube);
+        blocks.push(cube);
+      }
+
+      const height = floors * 0.52;
+      group.userData = {
+        original: new THREE.Vector3(x, 0, z),
+        height: height,
+        floors: floors,
+        blocks: blocks,
+        damage: 0,
+        collapsed: false,
+        color: color,
+      };
+
+      cityGroup.add(group);
+      buildings.push(group);
+
+      if (height > tallestHeight) {
+        tallestHeight = height;
+        tallestBuilding = group;
+      }
+
+      return group;
+    }
+
+    // ---- 生成城市（密度与道路避让） ----
+    const positions = [];
+    const step = 2.4;
+    const xMin = -18,
+      xMax = 18;
+    const zMin = -14,
+      zMax = 14;
+
+    for (let x = xMin; x <= xMax; x += step) {
+      for (let z = zMin; z <= zMax; z += step) {
+        // 道路避让
+        if (Math.abs(z) < 1.4) continue;
+        if (Math.abs(z + 9) < 0.8) continue;
+        if (Math.abs(z - 9) < 0.8) continue;
+        if (Math.abs(x + 10) < 0.9) continue;
+        if (Math.abs(x - 10) < 0.9) continue;
+
+        positions.push([x, z]);
+      }
+    }
+
+    positions.sort(() => Math.random() - 0.5);
+    const maxBuildings = 400;
+    const selectedPositions = positions.slice(0, maxBuildings);
+
+    selectedPositions.forEach(([x, z]) => {
+      const floors = Math.floor(3 + Math.random() * 10);
+      const width = 0.7 + Math.random() * 0.6;
+      const depth = 0.7 + Math.random() * 0.6;
+      createBuilding(x, z, width, depth, floors);
+    });
+
+    // ================================================================
+    //  6. 星空背景
+    // ================================================================
+    const stars = new THREE.Group();
+    scene.add(stars);
+    const starMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
+    for (let i = 0; i < 800; i++) {
+      const star = new THREE.Mesh(new THREE.SphereGeometry(0.04, 6, 6), starMat);
+      star.position.set(
+        (Math.random() - 0.5) * 160,
+        Math.random() * 60 + 8,
+        (Math.random() - 0.5) * 160
+      );
+      stars.add(star);
+    }
+
+    // ================================================================
+    //  7. 地震波 (中心环形波)
+    // ================================================================
+    const waveGroup = new THREE.Group();
+    waveGroup.position.set(0, 0.1, 0);
+    scene.add(waveGroup);
+
+    const waveRings = [];
+    const WAVE_COUNT = 4;
+
+    for (let i = 0; i < WAVE_COUNT; i++) {
+      const radius = 0.5 + i * 1.8;
+      const geo = new THREE.RingGeometry(radius, radius + 0.25, 64);
+      const mat = new THREE.MeshBasicMaterial({
+        color: 0x00ccff,
+        transparent: true,
+        opacity: 0.35,
+        side: THREE.DoubleSide,
+        depthWrite: false,
+        blending: THREE.AdditiveBlending,
+      });
+      const ring = new THREE.Mesh(geo, mat);
+      ring.rotation.x = -Math.PI / 2;
+      ring.position.y = 0.02;
+      ring.userData = {
+        radius: radius,
+        maxRadius: 16 + i * 2,
+        speed: 0.3 + i * 0.08,
+        phase: i * 0.6,
+        baseOpacity: 0.8 - i * 0.06,
+      };
+      waveGroup.add(ring);
+      waveRings.push(ring);
+    }
+
+    // 粒子波
+    const particleWaveGeo = new THREE.BufferGeometry();
+    const particleCount = 160;
+    const pPos = new Float32Array(particleCount * 3);
+    for (let i = 0; i < particleCount; i++) {
+      const angle = (i / particleCount) * Math.PI * 2;
+      const r = 2 + Math.random() * 16;
+      pPos[i * 3] = Math.cos(angle) * r;
+      pPos[i * 3 + 1] = 0.08;
+      pPos[i * 3 + 2] = Math.sin(angle) * r;
+    }
+    particleWaveGeo.setAttribute('position', new THREE.BufferAttribute(pPos, 3));
+    const particleWaveMat = new THREE.PointsMaterial({
+      color: 0x00ddff,
+      size: 0.12,
+      transparent: true,
+      opacity: 0.4,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false,
+    });
+    const particleWave = new THREE.Points(particleWaveGeo, particleWaveMat);
+    particleWave.position.y = 0.05;
+    waveGroup.add(particleWave);
+
+    // ================================================================
+    //  8. 状态与核心函数
+    // ================================================================
+    let magnitude = 4.0;
+    let time = 0;
+
+    // ----- 按震级返回颜色（蓝→绿→黄→橙→红→深红）-----
+    function getQuakeColor(mag) {
+      if (mag < 2) {
+        return {
+          main: '#00eaff',
+          sub: '#00bfff',
+          warn: '#00eaff',
+          three: 0x00eaff
+        };
+      }
+      if (mag < 4) {
+        return {
+          main: '#00ff88',
+          sub: '#00d66a',
+          warn: '#00ff88',
+          three: 0x00ff88
+        };
+      }
+      if (mag < 5) {
+        return {
+          main: '#ffe600',
+          sub: '#ffcc00',
+          warn: '#ffe600',
+          three: 0xffe600
+        };
+      }
+      if (mag < 6) {
+        return {
+          main: '#ff8c00',
+          sub: '#ff6600',
+          warn: '#ff8c00',
+          three: 0xff8c00
+        };
+      }
+      if (mag < 7) {
+        return {
+          main: '#ff3b30',
+          sub: '#ff0000',
+          warn: '#ff3b30',
+          three: 0xff3b30
+        };
+      }
+      // 震级 >= 7 为深红
+      return {
+        main: '#cc0000',
+        sub: '#990000',
+        warn: '#cc0000',
+        three: 0xcc0000
+      };
+    }
+
+    // ----- 地震波颜色更新（仅颜色，不修改透明度逻辑）-----
+    function updateWaveColorByMagnitude(mag) {
+      const colorInfo = getQuakeColor(mag);
+
+      waveRings.forEach((ring) => {
+        ring.material.color.setHex(colorInfo.three);
+      });
+
+      particleWave.material.color.setHex(colorInfo.three);
+
+      // 点光源联动
+      pointLight.color.setHex(colorInfo.three);
+      pointLight.intensity = 0.8 + mag * 0.18;
+    }
+
+    // ----- 重置城市（用于破坏模拟）-----
+    function resetCity() {
+      buildings.forEach((b) => {
+        b.position.copy(b.userData.original);
+        b.rotation.set(0, 0, 0);
+        b.userData.collapsed = false;
+        b.userData.damage = 0;
+
+        b.children.forEach((cube) => {
+          if (cube.isMesh) {
+            cube.position.copy(cube.userData.originalLocal);
+            cube.rotation.set(0, 0, 0);
+            cube.userData.fallen = false;
+            cube.userData.velocity.set(0, 0, 0);
+            cube.userData.rotateSpeed.set(0, 0, 0);
+            cube.material.emissiveIntensity = 0.06;
+            cube.material.emissive.setHex(b.userData.color);
+          }
+        });
+      });
+
+      tallestHeight = 0;
+      tallestBuilding = null;
+      buildings.forEach(b => {
+        if (b.userData.height > tallestHeight) {
+          tallestHeight = b.userData.height;
+          tallestBuilding = b;
+        }
+      });
+    }
+
+    function applyDamageByMagnitude(mag) {
+      resetCity();
+      if (mag < 5) return;
+
+      if (mag >= 5 && mag < 6) {
+        if (tallestBuilding) {
+          const blocks = tallestBuilding.userData.blocks || [];
+          let topBlock = null;
+          for (let i = blocks.length - 1; i >= 0; i--) {
+            if (!blocks[i].userData.fallen) {
+              topBlock = blocks[i];
+              break;
+            }
+          }
+          if (topBlock) {
+            topBlock.userData.fallen = true;
+            topBlock.userData.velocity.set(
+              (Math.random() - 0.5) * 0.06,
+              Math.random() * 0.04 + 0.02,
+              (Math.random() - 0.5) * 0.06
+            );
+            topBlock.userData.rotateSpeed.set(
+              (Math.random() - 0.5) * 0.04,
+              (Math.random() - 0.5) * 0.04,
+              (Math.random() - 0.5) * 0.04
+            );
+            tallestBuilding.userData.damage = 0.2;
+          }
+        }
+        return;
+      }
+
+      if (mag >= 6 && mag < 7) {
+        const count = Math.floor(4 + Math.random() * 4);
+        const candidates = buildings.filter(b => !b.userData.collapsed);
+        const shuffled = candidates.sort(() => Math.random() - 0.5);
+        const selected = shuffled.slice(0, Math.min(count, shuffled.length));
+
+        selected.forEach((b, idx) => {
+          const blocks = b.userData.blocks || [];
+          const dropCount = 1 + (idx % 2);
+          let dropped = 0;
+          for (let i = blocks.length - 1; i >= 0 && dropped < dropCount; i--) {
+            if (!blocks[i].userData.fallen) {
+              blocks[i].userData.fallen = true;
+              blocks[i].userData.velocity.set(
+                (Math.random() - 0.5) * 0.10,
+                Math.random() * 0.06 + 0.02,
+                (Math.random() - 0.5) * 0.10
+              );
+              blocks[i].userData.rotateSpeed.set(
+                (Math.random() - 0.5) * 0.06,
+                (Math.random() - 0.5) * 0.06,
+                (Math.random() - 0.5) * 0.06
+              );
+              dropped++;
+            }
+          }
+          if (dropped > 0) b.userData.damage = 0.3 + Math.random() * 0.2;
+        });
+        return;
+      }
+
+      if (mag >= 7) {
+        const severity = Math.min(1, (mag - 6.5) / 1.5);
+        buildings.forEach((b) => {
+          const blocks = b.userData.blocks || [];
+          const dropRatio = 0.3 + severity * 0.5 + Math.random() * 0.2;
+          const dropCount = Math.floor(blocks.length * dropRatio);
+          for (let i = blocks.length - 1; i >= 0 && (blocks.length - 1 - i) < dropCount; i--) {
+            if (!blocks[i].userData.fallen) {
+              blocks[i].userData.fallen = true;
+              blocks[i].userData.velocity.set(
+                (Math.random() - 0.5) * 0.15,
+                Math.random() * 0.08 + 0.03,
+                (Math.random() - 0.5) * 0.15
+              );
+              blocks[i].userData.rotateSpeed.set(
+                (Math.random() - 0.5) * 0.08,
+                (Math.random() - 0.5) * 0.08,
+                (Math.random() - 0.5) * 0.08
+              );
+            }
+          }
+          if (dropCount > 1) b.userData.damage = 0.5 + severity * 0.4;
+          if (mag >= 7.5 && Math.random() < severity * 0.4) {
+            b.userData.collapsed = true;
+          }
+        });
+      }
+    }
+
+    // ================================================================
+    //  9. 动画循环
+    // ================================================================
+    function animate() {
+      requestAnimationFrame(animate);
+      time += 0.016;
+
+      // 每帧更新波的颜色（根据当前震级）
+      updateWaveColorByMagnitude(magnitude);
+
+      const shakePower = Math.pow(magnitude / 8, 2.2);
+      const frequency = 6 + magnitude * 1.8;
+
+      // 地面震动
+      const groundShakeX = Math.sin(time * frequency) * shakePower * 0.40;
+      const groundShakeZ = Math.cos(time * frequency * 0.78) * shakePower * 0.32;
+      const verticalShake = Math.sin(time * frequency * 1.3) * shakePower * 0.07;
+
+      groundGroup.position.x = groundShakeX;
+      groundGroup.position.z = groundShakeZ;
+      groundGroup.position.y = verticalShake;
+
+      cityGroup.position.x = groundShakeX;
+      cityGroup.position.z = groundShakeZ;
+
+      // 建筑晃动
+      buildings.forEach((b, idx) => {
+        const heightFactor = Math.min(1.8, b.userData.height / 4);
+        const phase = idx * 0.7;
+
+        const sway = Math.sin(time * frequency + phase) * shakePower * heightFactor * 0.055;
+        b.rotation.z = sway * (magnitude > 3 ? 1 : 0.3);
+        b.rotation.x = Math.cos(time * frequency * 0.9 + phase) * shakePower * heightFactor * 0.04;
+
+        if (magnitude >= 5.5) {
+          b.position.x = b.userData.original.x +
+            Math.sin(time * frequency + phase) * shakePower * 0.12;
+          b.position.z = b.userData.original.z +
+            Math.cos(time * frequency * 0.8 + phase) * shakePower * 0.10;
+        }
+
+        b.children.forEach((cube) => {
+          if (cube.isMesh && cube.userData.fallen) {
+            cube.position.add(cube.userData.velocity);
+            cube.userData.velocity.y -= 0.006;
+
+            if (cube.position.y < 0.25) {
+              cube.position.y = 0.25;
+              cube.userData.velocity.y *= -0.18;
+              cube.userData.velocity.x *= 0.92;
+              cube.userData.velocity.z *= 0.92;
+            }
+
+            cube.rotation.x += cube.userData.rotateSpeed.x;
+            cube.rotation.y += cube.userData.rotateSpeed.y;
+            cube.rotation.z += cube.userData.rotateSpeed.z;
+          } else if (cube.isMesh && magnitude >= 5) {
+            const h = cube.position.y;
+            cube.rotation.z = Math.sin(time * frequency + h * 2) * shakePower * 0.012 * h * 0.3;
+          }
+        });
+      });
+
+      // 地震波环扩散
+      const waveSpeed = 0.6 + magnitude * 0.6;
+      const colorInfo = getQuakeColor(magnitude);
+
+      waveRings.forEach((ring, i) => {
+        const ud = ring.userData;
+        ud.radius += ud.speed * waveSpeed * 0.06;
+        if (ud.radius > ud.maxRadius) {
+          ud.radius = 0.8 + i * 1.2;
+        }
+        const r = ud.radius;
+        ring.geometry.dispose();
+        ring.geometry = new THREE.RingGeometry(r, r + 0.3 + shakePower * 0.3, 64);
+        ring.material.color.setHex(colorInfo.three);
+        const opacityFactor = 1 - (r - 0.5) / (ud.maxRadius - 0.5);
+        ring.material.opacity = Math.max(0.02, ud.baseOpacity * opacityFactor * (0.5 + shakePower * 0.5));
+      });
+
+      particleWave.rotation.y += 0.004 + shakePower * 0.006;
+      particleWave.material.color.setHex(colorInfo.three);
+      particleWave.material.opacity = 0.2 + shakePower * 0.3;
+
+      // 星空微转
+      stars.rotation.y += 0.0003;
+
+      controls.update();
+      renderer.render(scene, camera);
+    }
+
+    animate();
+
+    // ================================================================
+        // ================================================================
+    //  10. ECharts 图表（毛玻璃透明背景）
+    // ================================================================
+    const gaugeMag = echarts.init(document.getElementById('gaugeMag'));
+    const gaugePga = echarts.init(document.getElementById('gaugePga'));
+    const gaugeIntensity = echarts.init(document.getElementById('gaugeIntensity'));
+    const ampChart = echarts.init(document.getElementById('ampChart'));
+    const spectrumChart = echarts.init(document.getElementById('spectrumChart'));
+    const depthChart = echarts.init(document.getElementById('depthChart'));
+
+    const chartTextColor = '#c7f7ff';
+
+    // 仪表盘固定颜色配置（指针/数值为黄色，轴线分段固定，背景透明适配毛玻璃）
+    function getFixedGaugeOption(name, value, max, unit) {
+      return {
+        backgroundColor: 'transparent',
+        series: [{
+          type: 'gauge',
+          min: 0,
+          max,
+          splitNumber: 4,
+          radius: '92%',
+          axisLine: {
+            lineStyle: {
+              width: 10,
+              color: [
+                [0.25, '#3189cb'],
+                [0.5, '#8bc661'],
+                [0.75, '#f4ab1d'],
+                [1, '#ea601d'],
+              ],
+            },
+          },
+          pointer: { width: 4, itemStyle: { color: '#ffdd66' } },
+          axisTick: { distance: -12, length: 4, lineStyle: { color: '#fff', width: 1 } },
+          splitLine: { distance: -15, length: 10, lineStyle: { color: '#fff', width: 2 } },
+          axisLabel: { color: chartTextColor, distance: 15, fontSize: 10 },
+          detail: {
+            valueAnimation: true,
+            formatter: `{value}${unit}`,
+            color: '#fff15c',
+            fontSize: 20,
+            offsetCenter: [0, '68%'],
+          },
+          title: { color: '#C5FF44', fontSize: 12, offsetCenter: [0, '42%'] },
+          data: [{ value, name }],
+        }, ],
+      };
+    }
+
+    function getQuakeInfo(mag) {
+      if (mag < 2) return { level: '超微震', desc: '只有地震仪能记录到', intensity: 1 };
+      if (mag < 4) return { level: '微震', desc: '少数人可能感觉到轻微震动', intensity: 3 };
+      if (mag < 5) return { level: '轻震', desc: '室内物品摇晃，可能被误认为是卡车经过', intensity: 5 };
+      if (mag < 6) return { level: '中震', desc: '不牢固的物品可能掉落，轻微损坏', intensity: 6 };
+      if (mag < 7) return { level: '强震', desc: '部分建筑损坏，墙体出现裂缝', intensity: 8 };
+      if (mag < 8) return { level: '大地震', desc: '建筑物严重损坏，积木部分掉落', intensity: 10 };
+      return { level: '巨大地震', desc: '大部分建筑倒塌，地面变形', intensity: 12 };
+    }
+
+    function calcPGA(mag) {
+      return Math.min(980, Math.pow(10, mag / 2.25) * 0.52);
+    }
+
+    function updateCharts(mag) {
+      const colorInfo = getQuakeColor(mag);
+      const info = getQuakeInfo(mag);
+      const pga = calcPGA(mag);
+      const intensity = info.intensity;
+
+      // ---- 仪表盘（固定配色，透明背景） ----
+      gaugeMag.setOption(getFixedGaugeOption('震级', Number(mag.toFixed(1)), 8, ''));
+      gaugePga.setOption(getFixedGaugeOption('PGA', Number(pga.toFixed(0)), 1000, 'gal'));
+      gaugeIntensity.setOption(getFixedGaugeOption('烈度', intensity, 12, '度'));
+
+      // ---- 震动振幅（动态颜色，透明背景） ----
+      const amplitude = [];
+      const xData = [];
+      for (let i = 0; i < 60; i++) {
+        xData.push(i);
+        const wave = Math.sin(i * 0.32 + Date.now() * 0.002) * Math.pow(mag / 8, 2) * 50 +
+          Math.sin(i * 0.85) * mag * 1.5 + (Math.random() - 0.5) * mag * 2;
+        amplitude.push(Number(wave.toFixed(2)));
+      }
+
+      ampChart.setOption({
+        backgroundColor: 'transparent',
+        grid: { left: 38, right: 12, top: 20, bottom: 26 },
+        tooltip: { trigger: 'axis', backgroundColor: 'rgba(20,30,50,0.7)', textStyle: { color: '#fff' } },
+        xAxis: {
+          type: 'category',
+          data: xData,
+          axisLine: { lineStyle: { color: '#1c8aa2' } },
+          axisLabel: { color: chartTextColor, fontSize: 10 },
+        },
+        yAxis: {
+          type: 'value',
+          axisLine: { lineStyle: { color: '#1c8aa2' } },
+          splitLine: { lineStyle: { color: 'rgba(0,234,255,.12)' } },
+          axisLabel: { color: chartTextColor, fontSize: 10 },
+        },
+        series: [{
+          data: amplitude,
+          type: 'line',
+          smooth: true,
+          symbol: 'none',
+          lineStyle: { color: colorInfo.main, width: 2 },
+          areaStyle: {
+            color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
+              { offset: 0, color: colorInfo.main + '73' },
+              { offset: 1, color: colorInfo.main + '00' },
+            ]),
+          },
+        }, ],
+      });
+
+      // ---- 频谱分析（动态颜色柱状图，透明背景） ----
+      const freqs = ['0.5Hz', '1Hz', '2Hz', '4Hz', '8Hz', '12Hz', '16Hz'];
+      const spectrumData = freqs.map((_, i) => {
+        const center = Math.max(0, 4 - Math.abs(i - mag / 1.4));
+        return Number((center * mag * 3 + Math.random() * mag * 2).toFixed(1));
+      });
+
+      spectrumChart.setOption({
+        backgroundColor: 'transparent',
+        grid: { left: 38, right: 12, top: 22, bottom: 28 },
+        tooltip: { trigger: 'axis', backgroundColor: 'rgba(20,30,50,0.7)', textStyle: { color: '#fff' } },
+        xAxis: {
+          type: 'category',
+          data: freqs,
+          axisLine: { lineStyle: { color: '#1c8aa2' } },
+          axisLabel: { color: chartTextColor, fontSize: 10 },
+        },
+        yAxis: {
+          type: 'value',
+          axisLine: { lineStyle: { color: '#1c8aa2' } },
+          splitLine: { lineStyle: { color: 'rgba(0,234,255,.12)' } },
+          axisLabel: { color: chartTextColor, fontSize: 10 },
+        },
+        series: [{
+          type: 'bar',
+          data: spectrumData,
+          barWidth: 16,
+          itemStyle: {
+            color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
+              { offset: 0, color: colorInfo.main },
+              { offset: 1, color: colorInfo.sub },
+            ]),
+            borderRadius: [8, 8, 0, 0],
+          },
+        }, ],
+      });
+
+      // ---- 震源深度（固定配色饼图，透明背景） ----
+      const shallow = Math.max(5, 75 - mag * 5 + Math.random() * 8);
+      const middle = Math.max(10, 18 + mag * 2 + Math.random() * 6);
+      const deep = Math.max(3, 7 + mag * 2.5 + Math.random() * 6);
+
+      depthChart.setOption({
+        backgroundColor: 'transparent',
+        tooltip: { trigger: 'item', backgroundColor: 'rgba(20,30,50,0.7)', textStyle: { color: '#fff' } },
+        legend: {
+          bottom: 0,
+          textStyle: { color: chartTextColor, fontSize: 10 },
+        },
+        series: [{
+          type: 'pie',
+          radius: ['42%', '68%'],
+          center: ['50%', '44%'],
+          label: {
+            color: chartTextColor,
+            formatter: '{b}\n{d}%',
+            fontSize: 10,
+          },
+          color: ['#00eaff', '#ffdd66', '#ff3355'],
+          data: [
+            { name: '浅源 0-70km', value: Number(shallow.toFixed(1)) },
+            { name: '中源 70-300km', value: Number(middle.toFixed(1)) },
+            { name: '深源 >300km', value: Number(deep.toFixed(1)) },
+          ],
+        }, ],
+      });
+    }
+
+    // ================================================================
+    //  11. UI 更新（警告框固定红色，震级数字等动态）
+    // ================================================================
+    function updateWarning(mag) {
+      const warning = document.getElementById('warningText');
+      if (mag < 5) {
+        warning.classList.remove('show');
+      } else {
+        warning.classList.add('show');
+        if (mag < 6) {
+          warning.innerText = '当前震级偏高，部分高层积木开始受损';
+        } else if (mag < 7) {
+          warning.innerText = '当前震级较高，积木建筑出现明显破坏';
+        } else {
+          warning.innerText = '强震警告，城市积木建筑出现大范围倒塌';
+        }
+      }
+    }
+
+    function updateUIByMagnitude(mag) {
+      const colorInfo = getQuakeColor(mag);
+
+      // 震级显示数字颜色（动态）
+      const magDisplay = document.getElementById('magDisplay');
+      magDisplay.style.color = colorInfo.main;
+      magDisplay.style.textShadow = `0 0 16px ${colorInfo.main}`;
+
+      // 震级等级文字颜色（动态）
+      const info = getQuakeInfo(mag);
+      document.getElementById('quakeLevel').innerText = info.level;
+      document.getElementById('quakeLevel').style.color = colorInfo.main;
+      document.getElementById('quakeDesc').innerText = info.desc;
+
+      // 状态卡片（固定数值颜色）
+      let damaged = 0;
+      let totalBlocks = 0;
+      let fallenBlocks = 0;
+      buildings.forEach(b => {
+        totalBlocks += b.userData.blocks.length;
+        b.userData.blocks.forEach(c => {
+          if (c.userData.fallen) fallenBlocks++;
+        });
+        if (b.userData.damage > 0) damaged++;
+      });
+
+      const damageRatio = totalBlocks > 0 ? fallenBlocks / totalBlocks : 0;
+      const stable = Math.max(0, Math.round((1 - damageRatio * 0.95) * 100));
+      const displacement = Math.pow(mag / 8, 2.1) * 2.8;
+
+      document.getElementById('stableRate').innerText = stable + '%';
+      document.getElementById('damageCount').innerText = damaged;
+      document.getElementById('groundMove').innerText = displacement.toFixed(2) + 'm';
+
+      // 警告框
+      updateWarning(mag);
+    }
+
+    // ================================================================
+    //  12. 统一更新函数（滑块变化时调用）
+    // ================================================================
+    function updateByMagnitude(mag) {
+      magnitude = mag;
+      document.getElementById('magValue').innerText = magnitude.toFixed(1);
+
+      // 更新波的颜色（即时生效）
+      updateWaveColorByMagnitude(magnitude);
+
+      // 更新图表
+      updateCharts(magnitude);
+
+      // 更新UI
+      updateUIByMagnitude(magnitude);
+
+      // 应用建筑破坏
+      applyDamageByMagnitude(magnitude);
+    }
+
+    // ================================================================
+    //  13. 交互控制
+    // ================================================================
+    const slider = document.getElementById('magSlider');
+
+    slider.addEventListener('input', (e) => {
+      const val = parseFloat(e.target.value);
+      updateByMagnitude(val);
+    });
+
+    // 定时刷新图表（保持动态）
+    setInterval(() => {
+      updateCharts(magnitude);
+    }, 1200);
+
+    // ================================================================
+    //  14. 窗口自适应
+    // ================================================================
+    window.addEventListener('resize', () => {
+      const w = container.clientWidth;
+      const h = container.clientHeight;
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
+      renderer.setSize(w, h);
+
+      gaugeMag.resize();
+      gaugePga.resize();
+      gaugeIntensity.resize();
+      ampChart.resize();
+      spectrumChart.resize();
+      depthChart.resize();
+    });
+
+    // ================================================================
+    //  15. 启动
+    // ================================================================
+    updateByMagnitude(4.0);
+    console.log('震识·全景 积木城市已启动 · 支持鼠标拖拽旋转/滚轮缩放');
+  </script>

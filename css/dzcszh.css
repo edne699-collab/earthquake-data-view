@@ -1,0 +1,558 @@
+/* ===== 全局重置 ===== */
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+    body {
+        font-family: "Microsoft YaHei", sans-serif;
+        width: 100vw;
+        height: 100vh;
+        overflow: hidden;
+        background-color: #000000;
+        padding-top: 60px;
+    }
+    /* ===== 星空画布（底层） ===== */
+    #starfield {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100vw;
+        height: 100vh;
+        z-index: 0;
+        display: block;
+        pointer-events: none;
+    }
+    /* ===== 顶部导航栏 ===== */
+    .navbar {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 60px;
+        background: rgba(51, 51, 51, 0.5);
+        backdrop-filter: blur(30px);
+        -webkit-backdrop-filter: blur(30px);
+        z-index: 150;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 30px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        box-shadow: 0 2px 30px rgba(0, 0, 0, 0.5);
+    }
+    .logo-area {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+    .logo-text {
+        font-size: 20px;
+        font-weight: 700;
+        color: #C5FF44;
+        letter-spacing: 2px;
+        line-height: 1.2;
+    }
+    .nav-menu {
+        display: flex;
+        gap: 6px;
+        background: rgba(255, 255, 255, 0.08);
+        padding: 4px 8px;
+        border-radius: 50px;
+        backdrop-filter: blur(15px);
+        -webkit-backdrop-filter: blur(15px);
+    }
+    .nav-item {
+        padding: 8px 20px;
+        cursor: pointer;
+        font-size: 14px;
+        font-weight: 500;
+        border-radius: 30px;
+        transition: all 0.3s ease;
+        color: rgba(255, 255, 255, 0.8);
+        letter-spacing: 0.5px;
+        text-decoration: none;  /* ★ 移除下划线 */
+    }
+    .nav-item:hover {
+        background: rgba(197, 255, 68, 0.2);
+        color: #C5FF44;
+    }
+    .nav-item.active {
+        background: rgba(197, 255, 68, 0.66);
+        color: #FFFFFF;
+        box-shadow: 0 2px 12px rgba(197, 255, 68, 0.2);
+    }
+    .right-header {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-end;
+        gap: 2px;
+    }
+    .date-time-nav {
+        font-size: 13px;
+        font-family: monospace;
+        background: transparent;
+        padding: 4px 0px;
+        letter-spacing: 1px;
+        border: none;
+        color: #FFFFFF;
+        font-weight: 500;
+        text-align: right;
+    }
+    .logo-sub {
+        font-size: 11px;
+        font-weight: 300;
+        color: rgba(255, 255, 255, 0.5);
+        letter-spacing: 1px;
+        padding-right: 0px;
+        text-align: right;
+    }
+    /* ===== Toast 提示 ===== */
+    .toast-message {
+        position: fixed;
+        bottom: 30px;
+        left: 50%;
+        transform: translateX(-50%);
+        background: rgba(51, 51, 51, 0.6);
+        backdrop-filter: blur(20px);
+        padding: 12px 28px;
+        border-radius: 40px;
+        color: #FFFFFF;
+        font-size: 14px;
+        z-index: 300;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        pointer-events: none;
+        white-space: nowrap;
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+    }
+    /* ===== 主容器 ===== */
+    .container {
+        position: relative;
+        z-index: 1;
+        width: 100%;
+        height: calc(100% - 0px);
+        padding: 12px;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        padding-top: 0px;
+    }
+    .main-title {
+        font-size: 22px;
+        font-weight: bold;
+        color: #ffffff;
+        text-shadow: 0 0 30px rgba(64, 169, 255, 0.2);
+        letter-spacing: 2px;
+    }
+    .sub-title {
+        font-size: 12px;
+        color: #8ab8e8;
+        margin-top: 2px;
+        text-shadow: 0 0 10px rgba(0, 0, 0, 0.8);
+        letter-spacing: 1px;
+    }
+    /* ===== 主体 ===== */
+    .main {
+        flex: 1;
+        display: flex;
+        gap: 10px;
+        min-height: 0;
+    }
+    .left {
+        width: 23%;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+    }
+    .right {
+        width: 23%;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+    }
+    .center {
+        flex: 1;
+        border-radius: 12px;
+        backdrop-filter: blur(30px);
+        -webkit-backdrop-filter: blur(30px);
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 16px;
+        padding: 16px;
+        position: relative;
+    }
+    /* ===== 中间区域的柔和光晕背景层 ===== */
+    .center-glow {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        width: 60%;
+        height: 60%;
+        border-radius: 50%;
+        pointer-events: none;
+        transition: all 1s ease;
+        opacity: 0;
+        filter: blur(100px);
+    }
+    .center-glow.glow-tsunami {
+        background: radial-gradient(circle, rgba(64, 200, 255, 0.15), rgba(64, 200, 255, 0) 70%);
+        opacity: 0.5;
+    }
+    .center-glow.glow-landslide {
+        background: radial-gradient(circle, rgba(243, 156, 18, 0.15), rgba(243, 156, 18, 0) 70%);
+        opacity: 0.5;
+    }
+    .center-glow.glow-lake {
+        background: radial-gradient(circle, rgba(52, 152, 219, 0.15), rgba(52, 152, 219, 0) 70%);
+        opacity: 0.5;
+    }
+    .center-glow.glow-debris {
+        background: radial-gradient(circle, rgba(142, 68, 173, 0.15), rgba(142, 68, 173, 0) 70%);
+        opacity: 0.5;
+    }
+    .box {
+        flex: 1;
+        background: rgba(255, 255, 255, 0.04);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        border-radius: 12px;
+        padding: 10px 12px;
+        display: flex;
+        flex-direction: column;
+        height: 100%;
+        backdrop-filter: blur(14px);
+        -webkit-backdrop-filter: blur(14px);
+        box-shadow: 0 4px 24px rgba(0, 0, 0, 0.3);
+        overflow: hidden;
+        transition: border-color 0.3s ease, box-shadow 0.3s ease;
+    }
+    .box:hover {
+        border-color: rgba(64, 169, 255, 0.25);
+        box-shadow: 0 4px 32px rgba(64, 169, 255, 0.06);
+    }
+    .box-title {
+        font-size: 14px;
+        color: #C5FF44;
+        margin-bottom: 6px;
+        flex-shrink: 0;
+        text-shadow: 0 0 10px rgba(0, 0, 0, 0.6);
+        letter-spacing: 0.5px;
+    }
+    .chart {
+        width: 100%;
+        flex: 1;
+        min-height: 0;
+    }
+    .chart-desc {
+        margin-top: 4px;
+        font-size: 11px;
+        color: rgba(180, 214, 247, 0.7);
+        line-height: 1.4;
+        flex-shrink: 0;
+        text-shadow: 0 0 8px rgba(0, 0, 0, 0.9);
+    }
+    /* ================================================================
+       ★★★ 轮播区域 - 柔和动画 ★★★
+       ================================================================ */
+    .carousel-main {
+        width: 90%;
+        height: 380px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        overflow: hidden;
+        position: relative;
+        z-index: 2;
+    }
+    .carousel-main img {
+        max-width: 100%;
+        max-height: 100%;
+        object-fit: contain;
+        display: block;
+        border-radius: 8px;
+        transition: none;
+        position: relative;
+        z-index: 2;
+    }
+    /* ---- 各灾害专属动画（柔和版） ---- */
+    /* ① 海啸 - 轻微波浪呼吸 */
+    .carousel-main img.anim-tsunami {
+        animation: tsunamiAnim 4s ease-in-out infinite;
+    }
+    @keyframes tsunamiAnim {
+        0%,
+        100% {
+            transform: scale(1);
+            filter: brightness(1) drop-shadow(0 0 8px rgba(64, 200, 255, 0.08));
+        }
+        50% {
+            transform: scale(1.015);
+            filter: brightness(1.04) drop-shadow(0 0 20px rgba(64, 200, 255, 0.15));
+        }
+    }
+    /* ② 滑坡 - 极轻微晃动 */
+    .carousel-main img.anim-landslide {
+        animation: landslideAnim 0.8s ease-out forwards, shakeAnim 3s 0.8s ease-in-out infinite;
+    }
+    @keyframes landslideAnim {
+        0% {
+            transform: translate(-60%, -40%) scale(0.7);
+            opacity: 0;
+        }
+        60% {
+            transform: translate(3%, -3%) scale(1.02);
+            opacity: 1;
+        }
+        100% {
+            transform: translate(0, 0) scale(1);
+            opacity: 1;
+        }
+    }
+    @keyframes shakeAnim {
+        0%,
+        100% {
+            transform: translate(0, 0);
+            filter: brightness(1) drop-shadow(0 0 6px rgba(243, 156, 18, 0.06));
+        }
+        25% {
+            transform: translate(-3px, 2px);
+            filter: brightness(1.03) drop-shadow(0 0 15px rgba(243, 156, 18, 0.12));
+        }
+        50% {
+            transform: translate(3px, -2px);
+            filter: brightness(1);
+        }
+        75% {
+            transform: translate(-2px, 1px);
+            filter: brightness(1.02);
+        }
+    }
+    /* ③ 堰塞湖 - 柔和升起 + 涟漪 */
+    .carousel-main img.anim-lake {
+        animation: lakeAnim 0.9s ease-out forwards, rippleAnim 3.5s 0.9s ease-in-out infinite;
+    }
+    @keyframes lakeAnim {
+        0% {
+            transform: translateY(40%) scale(0.8);
+            opacity: 0;
+        }
+        60% {
+            transform: translateY(-3%) scale(1.02);
+            opacity: 1;
+        }
+        100% {
+            transform: translateY(0) scale(1);
+            opacity: 1;
+        }
+    }
+    @keyframes rippleAnim {
+        0%,
+        100% {
+            filter: brightness(1) drop-shadow(0 0 6px rgba(52, 152, 219, 0.06));
+        }
+        50% {
+            filter: brightness(1.04) drop-shadow(0 0 18px rgba(52, 152, 219, 0.14));
+        }
+    }
+    /* ④ 泥石流 - 柔和涌入 + 流动 */
+    .carousel-main img.anim-debris {
+        animation: debrisAnim 0.85s cubic-bezier(0.2, 0.8, 0.4, 1) forwards, flowAnim 3.5s 0.85s ease-in-out infinite;
+    }
+    @keyframes debrisAnim {
+        0% {
+            transform: translate(-60%, 40%) scale(0.6) rotate(-4deg);
+            opacity: 0;
+        }
+        60% {
+            transform: translate(3%, -3%) scale(1.02) rotate(0.5deg);
+            opacity: 1;
+        }
+        100% {
+            transform: translate(0, 0) scale(1) rotate(0deg);
+            opacity: 1;
+        }
+    }
+    @keyframes flowAnim {
+        0%,
+        100% {
+            transform: translate(0, 0);
+            filter: brightness(1) drop-shadow(0 0 6px rgba(142, 68, 173, 0.06));
+        }
+        50% {
+            transform: translate(2px, -1px);
+            filter: brightness(1.04) drop-shadow(0 0 16px rgba(142, 68, 173, 0.13));
+        }
+    }
+    .carousel-desc {
+        width: 90%;
+        font-size: 13px;
+        color: #cce4ff;
+        line-height: 1.5;
+        text-align: center;
+        min-height: 40px;
+        flex-shrink: 0;
+        text-shadow: 0 0 10px rgba(0, 0, 0, 0.9);
+        transition: opacity 0.4s ease, transform 0.4s ease;
+        position: relative;
+        z-index: 2;
+    }
+    .carousel-desc.fade-text {
+        opacity: 0;
+        transform: translateY(6px);
+    }
+    .carousel-desc.show-text {
+        opacity: 1;
+        transform: translateY(0);
+    }
+    .carousel-thumbs {
+        display: flex;
+        gap: 12px;
+        height: 46px;
+        align-items: center;
+        flex-wrap: wrap;
+        justify-content: center;
+        flex-shrink: 0;
+        position: relative;
+        z-index: 2;
+    }
+    .carousel-thumbs .thumb-item {
+        padding: 6px 18px;
+        cursor: pointer;
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        border-radius: 20px;
+        opacity: 0.5;
+        transition: all 0.3s ease;
+        background: rgba(255, 255, 255, 0.04);
+        backdrop-filter: blur(4px);
+        color: #cce4ff;
+        font-size: 13px;
+        letter-spacing: 0.5px;
+    }
+    .carousel-thumbs .thumb-item.active {
+        border-color: rgba(64, 169, 255, 0.6);
+        background: rgba(64, 169, 255, 0.15);
+        opacity: 1;
+        box-shadow: 0 0 30px rgba(64, 169, 255, 0.08);
+    }
+    .carousel-thumbs .thumb-item:hover {
+        opacity: 0.8;
+        border-color: rgba(64, 169, 255, 0.3);
+    }
+    /* ===== 响应式 ===== */
+    @media (max-width: 1200px) {
+        .left,
+        .right {
+            width: 26%;
+        }
+    }
+    @media (max-width: 900px) {
+        .main {
+            flex-direction: column;
+        }
+        .left,
+        .right {
+            width: 100%;
+            flex-direction: row;
+            height: auto;
+        }
+        .left .box,
+        .right .box {
+            flex: 1;
+            min-height: 180px;
+        }
+        .center {
+            min-height: 400px;
+        }
+        .main-title {
+            font-size: 18px;
+        }
+        .navbar {
+            padding: 0 15px;
+            height: 50px;
+        }
+        .logo-text {
+            font-size: 16px;
+        }
+        .nav-item {
+            padding: 6px 12px;
+            font-size: 12px;
+        }
+        .date-time-nav {
+            font-size: 11px;
+        }
+        .logo-sub {
+            font-size: 9px;
+        }
+        body {
+            padding-top: 50px;
+        }
+        .main-title {
+            font-size: 16px;
+        }
+        .sub-title {
+            font-size: 10px;
+        }
+        .carousel-main {
+            height: 260px;
+        }
+    }
+    @media (max-width: 600px) {
+        .container {
+            padding: 6px;
+            gap: 6px;
+        }
+        .main-title {
+            font-size: 14px;
+        }
+        .sub-title {
+            font-size: 9px;
+        }
+        .box-title {
+            font-size: 12px;
+        }
+        .carousel-thumbs .thumb-item {
+            font-size: 11px;
+            padding: 4px 12px;
+        }
+        .carousel-desc {
+            font-size: 11px;
+            min-height: 30px;
+        }
+        .chart-desc {
+            font-size: 10px;
+        }
+        .navbar {
+            padding: 0 10px;
+            height: 44px;
+        }
+        .logo-text {
+            font-size: 14px;
+        }
+        .nav-item {
+            padding: 4px 10px;
+            font-size: 11px;
+        }
+        .nav-menu {
+            gap: 3px;
+            padding: 3px 6px;
+        }
+        .date-time-nav {
+            font-size: 10px;
+        }
+        .logo-sub {
+            display: none;
+        }
+        body {
+            padding-top: 44px;
+        }
+        .carousel-main {
+            height: 200px;
+        }
+        .carousel-thumbs {
+            height: 36px;
+        }
+    }

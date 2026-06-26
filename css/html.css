@@ -1,0 +1,754 @@
+/* ========== 全局样式重置 ========== */
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+    body {
+        margin: 0;
+        overflow: hidden;
+        /* 防止页面滚动 */
+        font-family: 'Microsoft YaHei', 'Segoe UI', 'PingFang SC', Roboto, 'Helvetica Neue', sans-serif;
+        color: #FFFFFF;
+        background-color: #000000;
+    }
+    /* ========== 加载动画 ========== */
+    #loading {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        background: rgba(51, 51, 51, 0.7);
+        backdrop-filter: blur(30px);
+        -webkit-backdrop-filter: blur(30px);
+        padding: 20px 40px;
+        border-radius: 8px;
+        z-index: 200;
+        font-size: 18px;
+        pointer-events: none;
+        border: 1px solid rgba(255, 255, 255, 0.15);
+        color: #FFFFFF;
+    }
+    /* ========== 顶部导航栏 ========== */
+    .navbar {
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 60px;
+        background: rgba(51, 51, 51, 0.5);
+        backdrop-filter: blur(30px);
+        -webkit-backdrop-filter: blur(30px);
+        z-index: 150;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 30px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        box-shadow: 0 2px 30px rgba(0, 0, 0, 0.5);
+    }
+    /* ===== 左侧 Logo 区域 ===== */
+    .logo-area {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+    .logo-icon {
+        font-size: 24px;
+    }
+    .logo-text {
+        font-size: 20px;
+        font-weight: 700;
+        color: #C5FF44;
+        letter-spacing: 2px;
+        line-height: 1.2;
+    }
+    /* ===== 中间导航菜单 ===== */
+    .nav-menu {
+        display: flex;
+        gap: 6px;
+        background: rgba(255, 255, 255, 0.08);
+        padding: 4px 8px;
+        border-radius: 50px;
+        backdrop-filter: blur(15px);
+        -webkit-backdrop-filter: blur(15px);
+    }
+    .nav-item {
+        padding: 8px 20px;
+        cursor: pointer;
+        font-size: 14px;
+        font-weight: 500;
+        border-radius: 30px;
+        transition: all 0.3s ease;
+        color: rgba(255, 255, 255, 0.8);
+        letter-spacing: 0.5px;
+        text-decoration: none;  /* ★ 移除下划线 */
+    }
+    .nav-item:hover {
+        background: rgba(197, 255, 68, 0.2);
+        color: #C5FF44;
+    }
+    .nav-item.active {
+        background: rgba(197, 255, 68, 0.66);
+        color: #FFFFFF;
+        box-shadow: 0 2px 12px rgba(197, 255, 68, 0.2);
+    }
+    /* ===== 右上角时间 + 副标题（右侧对齐） ===== */
+    .right-header {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-end;
+        gap: 2px;
+    }
+    .date-time-nav {
+        font-size: 13px;
+        font-family: monospace;
+        background: transparent;
+        padding: 4px 0px;
+        letter-spacing: 1px;
+        border: none;
+        color: #FFFFFF;
+        font-weight: 500;
+        text-align: right;
+    }
+    .logo-sub {
+        font-size: 11px;
+        font-weight: 300;
+        color: rgba(255, 255, 255, 0.5);
+        letter-spacing: 1px;
+        padding-right: 0px;
+        text-align: right;
+    }
+    /* ========== 搜索框 ========== */
+    .search-container {
+        position: absolute;
+        top: 80px;
+        left: 48.5%;
+        transform: translateX(-50%);
+        z-index: 160;
+        width: 400px;
+        background: rgba(51, 51, 51, 0.4);
+        backdrop-filter: blur(30px);
+        -webkit-backdrop-filter: blur(30px);
+        border-radius: 50px;
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        box-shadow: 0 8px 40px rgba(0, 0, 0, 0.5);
+        padding: 4px 4px 4px 20px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        transition: all 0.3s ease;
+    }
+    .search-container:hover {
+        border-color: rgba(255, 255, 255, 0.3);
+        box-shadow: 0 8px 48px rgba(0, 0, 0, 0.6);
+    }
+    .search-icon {
+        font-size: 18px;
+        color: #FFFFFF;
+        opacity: 0.7;
+    }
+    .search-input {
+        flex: 1;
+        background: transparent;
+        border: none;
+        color: #FFFFFF;
+        font-size: 14px;
+        padding: 12px 0;
+        outline: none;
+    }
+    .search-input::placeholder {
+        color: rgba(255, 255, 255, 0.5);
+        font-size: 13px;
+    }
+    .search-btn {
+        background: rgba(255, 255, 255, 0.85);
+        border: none;
+        color: #333;
+        padding: 8px 22px;
+        border-radius: 40px;
+        cursor: pointer;
+        font-size: 13px;
+        font-weight: 600;
+        transition: 0.2s;
+    }
+    .search-btn:hover {
+        transform: scale(1.02);
+        opacity: 0.9;
+    }
+    /* ===== 搜索结果下拉列表 ===== */
+    .search-results {
+        position: absolute;
+        top: 56px;
+        left: 0;
+        right: 0;
+        background: rgba(51, 51, 51, 0.7);
+        backdrop-filter: blur(30px);
+        -webkit-backdrop-filter: blur(30px);
+        border-radius: 16px;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        max-height: 300px;
+        overflow-y: auto;
+        z-index: 170;
+        display: none;
+    }
+    .search-results.show {
+        display: block;
+    }
+    .search-result-item {
+        padding: 12px 16px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+        cursor: pointer;
+        transition: 0.2s;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+    .search-result-item:hover {
+        background: rgba(255, 255, 255, 0.1);
+    }
+    .result-info {
+        flex: 1;
+    }
+    .result-location {
+        font-size: 13px;
+        font-weight: 500;
+        color: #FFFFFF;
+    }
+    .result-meta {
+        font-size: 10px;
+        opacity: 0.6;
+        margin-top: 2px;
+        color: rgba(255, 255, 255, 0.7);
+    }
+    .result-mag {
+        font-size: 18px;
+        font-weight: bold;
+        color: #8BC661;
+        margin-right: 12px;
+    }
+    .no-result {
+        padding: 20px;
+        text-align: center;
+        color: rgba(255, 255, 255, 0.5);
+        font-size: 13px;
+    }
+    /* ========== 左侧主面板 ========== */
+    .data-panel {
+        position: absolute;
+        left: 20px;
+        top: 80px;
+        bottom: 20px;
+        width: 360px;
+        background: rgba(51, 51, 51, 0.35);
+        backdrop-filter: blur(30px);
+        -webkit-backdrop-filter: blur(30px);
+        border-radius: 20px;
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        box-shadow: 0 8px 40px rgba(0, 0, 0, 0.5);
+        z-index: 100;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+        font-size: 14px;
+        transition: all 0.3s ease;
+    }
+    /* ===== 面板头部 ===== */
+    .panel-header {
+        padding: 18px 20px 10px 20px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    }
+    .title {
+        font-size: 22px;
+        font-weight: 700;
+        color: #C5FF44;
+        margin-bottom: 4px;
+        letter-spacing: 1px;
+    }
+    /* ===== 统计卡片（3个指标） ===== */
+    .stats-grid {
+        display: flex;
+        gap: 10px;
+        padding: 16px 20px 12px 20px;
+        justify-content: space-between;
+    }
+    .stat-card {
+        background: rgba(255, 255, 255, 0.08);
+        backdrop-filter: blur(15px);
+        -webkit-backdrop-filter: blur(15px);
+        border-radius: 14px;
+        padding: 10px 0;
+        text-align: center;
+        flex: 1;
+        border: 1px solid rgba(255, 255, 255, 0.06);
+        border-bottom: 3px solid #FCFAE3;
+        transition: transform 0.2s;
+    }
+    .stat-card:hover {
+        transform: translateY(-2px);
+        background: rgba(255, 255, 255, 0.12);
+        border-color: rgba(255, 255, 255, 0.1);
+    }
+    .stat-label {
+        font-size: 11px;
+        opacity: 0.7;
+        margin-bottom: 4px;
+        color: rgba(255, 255, 255, 0.8);
+    }
+    .stat-value {
+        font-size: 26px;
+        font-weight: bold;
+    }
+    /* 震级颜色映射 */
+    .mag-high {
+        color: #EA601D;
+    }
+    .mag-mid {
+        color: #F4AB1D;
+    }
+    .mag-total {
+        color: #FAF1D5;
+    }
+    /* ===== 今日最强地震卡片 ===== */
+    .max-earthquake {
+        background: rgba(255, 255, 255, 0.08);
+        backdrop-filter: blur(15px);
+        -webkit-backdrop-filter: blur(15px);
+        margin: 0 20px 16px 20px;
+        padding: 14px 16px;
+        border-radius: 14px;
+        border-left: 4px solid #EA601D;
+        border: 1px solid rgba(255, 255, 255, 0.06);
+        border-left: 4px solid #EA601D;
+    }
+    .max-label {
+        font-size: 12px;
+        opacity: 0.8;
+        margin-bottom: 4px;
+        color: rgba(255, 255, 255, 0.7);
+    }
+    .max-mag {
+        font-size: 34px;
+        font-weight: 800;
+        color: #EA601D;
+        line-height: 1;
+    }
+    .max-location {
+        font-size: 14px;
+        font-weight: 500;
+        margin-top: 4px;
+        color: #FFFFFF;
+    }
+    .max-time {
+        font-size: 11px;
+        opacity: 0.6;
+        margin-top: 4px;
+        color: rgba(255, 255, 255, 0.6);
+    }
+    .locate-btn {
+        background: rgba(255, 255, 255, 0.1);
+        backdrop-filter: blur(15px);
+        -webkit-backdrop-filter: blur(15px);
+        border: 1px solid rgba(255, 255, 255, 0.15);
+        color: #FFFFFF;
+        padding: 4px 14px;
+        border-radius: 20px;
+        font-size: 11px;
+        cursor: pointer;
+        margin-top: 6px;
+        transition: 0.2s;
+    }
+    .locate-btn:hover {
+        background: rgba(255, 255, 255, 0.18);
+        border-color: rgba(255, 255, 255, 0.25);
+    }
+    /* ===== 最新地震列表 ===== */
+    .recent-list {
+        flex: 1;
+        overflow-y: auto;
+        padding: 0 20px 16px 20px;
+    }
+    .section-title {
+        font-size: 15px;
+        font-weight: 600;
+        margin-bottom: 10px;
+        letter-spacing: 0.5px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        color: #C5FF44;
+    }
+    .quake-item {
+        background: rgba(255, 255, 255, 0.06);
+        backdrop-filter: blur(15px);
+        -webkit-backdrop-filter: blur(15px);
+        border-radius: 12px;
+        padding: 10px 12px;
+        margin-bottom: 8px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        transition: 0.2s;
+        cursor: pointer;
+        border: 1px solid rgba(255, 255, 255, 0.04);
+    }
+    .quake-item:hover {
+        background: rgba(255, 255, 255, 0.1);
+        border-color: rgba(255, 255, 255, 0.1);
+        transform: translateX(3px);
+    }
+    .quake-mag {
+        font-size: 20px;
+        font-weight: bold;
+        width: 50px;
+        text-align: center;
+    }
+    .mag-5plus {
+        color: #EA601D;
+        text-shadow: 0 0 6px rgba(102, 51, 17, 0.3);
+    }
+    .mag-4to5 {
+        color: #F4AB1D;
+    }
+    .mag-low {
+        color: #8BC661;
+    }
+    .quake-info {
+        flex: 1;
+        margin-left: 12px;
+    }
+    .quake-location {
+        font-size: 13px;
+        font-weight: 500;
+        color: #FFFFFF;
+    }
+    .quake-time {
+        font-size: 10px;
+        opacity: 0.6;
+        margin-top: 2px;
+        color: rgba(255, 255, 255, 0.6);
+    }
+    .quake-depth {
+        font-size: 10px;
+        background: rgba(255, 255, 255, 0.08);
+        backdrop-filter: blur(15px);
+        -webkit-backdrop-filter: blur(15px);
+        padding: 2px 8px;
+        border-radius: 20px;
+        color: rgba(255, 255, 255, 0.7);
+        border: 1px solid rgba(255, 255, 255, 0.06);
+    }
+    /* ===== 底部筛选按钮 ===== */
+    .filter-bar {
+        padding: 10px 20px 14px 20px;
+        background: rgba(0, 0, 0, 0.2);
+        backdrop-filter: blur(15px);
+        -webkit-backdrop-filter: blur(15px);
+        border-top: 1px solid rgba(255, 255, 255, 0.04);
+        display: flex;
+        gap: 10px;
+        justify-content: space-between;
+    }
+    .filter-btn {
+        background: rgba(255, 255, 255, 0.08);
+        backdrop-filter: blur(15px);
+        -webkit-backdrop-filter: blur(15px);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        padding: 6px 14px;
+        border-radius: 30px;
+        color: rgba(255, 255, 255, 0.8);
+        cursor: pointer;
+        font-size: 12px;
+        transition: 0.2s;
+    }
+    .filter-btn:hover {
+        border-color: rgba(255, 255, 255, 0.25);
+        background: rgba(255, 255, 255, 0.1);
+    }
+    .filter-btn.active {
+        background: rgba(197, 255, 68, 0.66);
+        border-color: rgba(197, 255, 68, 0.66);
+        color: #FFFFFF;
+        font-weight: 600;
+    }
+    /* ========== 右侧面板 ========== */
+    .right-panel {
+        position: absolute;
+        right: 20px;
+        top: 80px;
+        bottom: 20px;
+        width: 380px;
+        background: rgba(51, 51, 51, 0.35);
+        backdrop-filter: blur(30px);
+        -webkit-backdrop-filter: blur(30px);
+        border-radius: 20px;
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        box-shadow: 0 8px 40px rgba(0, 0, 0, 0.5);
+        z-index: 100;
+        display: flex;
+        flex-direction: column;
+        overflow-y: auto;
+        overflow-x: hidden;
+    }
+    .right-module {
+        padding: 14px 16px;
+        margin-bottom: 23px;
+        background: rgba(255, 255, 255, 0.05);
+        backdrop-filter: blur(15px);
+        -webkit-backdrop-filter: blur(15px);
+        border-radius: 14px;
+        border: 1px solid rgba(255, 255, 255, 0.04);
+    }
+    .right-module:last-child {
+        margin-bottom: 0;
+    }
+    .module-header {
+        font-size: 14px;
+        font-weight: 600;
+        margin-bottom: 10px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        color: #C5FF44;
+        letter-spacing: 0.5px;
+    }
+    /* ===== 高频震区榜单 ===== */
+    .rank-list {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+    }
+    .rank-item {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        background: rgba(255, 255, 255, 0.06);
+        backdrop-filter: blur(15px);
+        -webkit-backdrop-filter: blur(15px);
+        padding: 8px 12px;
+        border-radius: 12px;
+        transition: 0.2s;
+        border: 1px solid rgba(255, 255, 255, 0.04);
+    }
+    .rank-item:hover {
+        background: rgba(255, 255, 255, 0.1);
+        transform: translateX(-2px);
+    }
+    .rank-number {
+        width: 28px;
+        height: 28px;
+        background: rgba(255, 255, 255, 0.08);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: bold;
+        font-size: 13px;
+        color: #FFFFFF;
+    }
+    .rank-number.top1 {
+        background: #EA601D;
+        color: #FFFFFF;
+        box-shadow: 0 0 8px rgba(102, 51, 17, 0.3);
+    }
+    .rank-number.top2 {
+        background: #F4AB1D;
+        color: #FFFFFF;
+    }
+    .rank-number.top3 {
+        background: #8BC661;
+        color: #222;
+    }
+    .rank-info {
+        flex: 1;
+    }
+    .rank-region {
+        font-size: 13px;
+        font-weight: 500;
+        color: #FFFFFF;
+    }
+    .rank-stats {
+        font-size: 10px;
+        opacity: 0.6;
+        color: rgba(255, 255, 255, 0.6);
+    }
+    .rank-count {
+        font-size: 18px;
+        font-weight: bold;
+        color: #8BC661;
+    }
+    /* ===== 震源深度分布条形图 ===== */
+    .depth-chart {
+        margin-top: 4px;
+    }
+    .depth-bar {
+        display: flex;
+        align-items: center;
+        margin-bottom: 6px;
+        gap: 8px;
+    }
+    .depth-label {
+        width: 110px;
+        font-size: 11px;
+        color: rgba(255, 255, 255, 0.7);
+    }
+    .bar-bg {
+        flex: 1;
+        height: 8px;
+        background: rgba(255, 255, 255, 0.1);
+        border-radius: 4px;
+        overflow: hidden;
+    }
+    .bar-fill {
+        height: 100%;
+        width: 0%;
+        border-radius: 4px;
+        transition: width 0.5s ease;
+    }
+    .bar-fill.shallow {
+        background: #EA601D;
+    }
+    .bar-fill.mid {
+        background: #F4AB1D;
+    }
+    .bar-fill.deep {
+        background: #8BC661;
+    }
+    .depth-value {
+        width: 40px;
+        font-size: 11px;
+        text-align: right;
+        color: rgba(255, 255, 255, 0.7);
+    }
+    /* ===== 经纬度频率散点图 ===== */
+    .scatter-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 8px;
+    }
+    .point-count {
+        font-size: 11px;
+        background: rgba(255, 255, 255, 0.08);
+        backdrop-filter: blur(15px);
+        -webkit-backdrop-filter: blur(15px);
+        padding: 3px 12px;
+        border-radius: 20px;
+        color: #8BC661;
+        border: 1px solid rgba(255, 255, 255, 0.06);
+    }
+    .scatter-container {
+        width: 100%;
+        height: 240px;
+        background: rgba(0, 0, 0, 0.25);
+        backdrop-filter: blur(15px);
+        -webkit-backdrop-filter: blur(15px);
+        border-radius: 12px;
+        border: 1px solid rgba(255, 255, 255, 0.04);
+    }
+    .legend-info {
+        display: flex;
+        justify-content: center;
+        gap: 14px;
+        margin-top: 8px;
+        font-size: 9px;
+        opacity: 0.7;
+        flex-wrap: wrap;
+        color: rgba(255, 255, 255, 0.7);
+    }
+    .legend-color {
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+        display: inline-block;
+        margin-right: 4px;
+    }
+    .data-source {
+        text-align: center;
+        font-size: 9px;
+        opacity: 0.5;
+        margin-top: 6px;
+        color: rgba(255, 255, 255, 0.5);
+    }
+    /* ========== 滚动条美化 ========== */
+    ::-webkit-scrollbar {
+        width: 4px;
+    }
+    ::-webkit-scrollbar-track {
+        background: rgba(255, 255, 255, 0.04);
+        border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb {
+        background: rgba(255, 255, 255, 0.2);
+        border-radius: 4px;
+    }
+    /* ========== Toast 提示消息 ========== */
+    .toast-message {
+        position: fixed;
+        bottom: 30px;
+        left: 50%;
+        transform: translateX(-50%);
+        background: rgba(51, 51, 51, 0.6);
+        backdrop-filter: blur(30px);
+        -webkit-backdrop-filter: blur(30px);
+        padding: 12px 28px;
+        border-radius: 40px;
+        color: #FFFFFF;
+        font-size: 14px;
+        z-index: 300;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        pointer-events: none;
+        white-space: nowrap;
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+    }
+    /* ========== Three.js 3D 画布容器 ========== */
+    #canvas-container {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        z-index: 1;
+        background-color: #000000;
+    }
+    canvas {
+        display: block;
+    }
+    .city-label {
+        color: #445566;
+    }
+    /* ========== 右下角深度可视化按钮（已移至底部居中） ========== */
+    .depth-toggle-btn {
+        position: absolute;
+        bottom: 30px;
+        left: 49.5%;
+        transform: translateX(-50%);
+        z-index: 180;
+        background: rgba(51, 51, 51, 0.45);
+        backdrop-filter: blur(30px);
+        -webkit-backdrop-filter: blur(30px);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        color: #FFFFFF;
+        padding: 12px 24px;
+        border-radius: 40px;
+        font-size: 14px;
+        font-weight: 500;
+        cursor: pointer;
+        transition: background 0.3s ease, border-color 0.3s ease;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        letter-spacing: 0.5px;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
+    }
+    .depth-toggle-btn:hover {
+        background: rgba(51, 51, 51, 0.65);
+        border-color: rgba(255, 255, 255, 0.35);
+    }
+    .depth-toggle-btn.active {
+        border-color: #F4AB1D;
+        box-shadow: 0 0 30px rgba(244, 171, 29, 0.3);
+    }
+    .depth-toggle-btn .icon {
+        font-size: 18px;
+    }

@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>世界地震次生灾害与地质联动可视化</title>
+    <script src="https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/echarts/map/js/world.js"></script>
+    <link rel="stylesheet" href="./css/dzcszh.css">
+
+    <link rel="stylesheet" href="./dzbxzn.html">
+    <link rel="stylesheet" href="./index.html">
+    <link rel="stylesheet" href="./zgmn.html">
+    <link rel="stylesheet" href="./dzby.html">
+
+</head>
+<body>
+
+    <!-- ===== 星空粒子画布 ===== -->
+    <canvas id="starfield"></canvas>
+
+    <!-- ================================================================
+    顶部导航栏
+    ================================================================ -->
+    <div class="navbar">
+        <div class="logo-area">
+            <span class="logo-text">震识·全景</span>
+        </div>
+
+        <div class="nav-menu">
+            <a href="index.html" class="nav-item" data-page="home">首页</a>
+            <a href="dzby.html" class="nav-item" data-page="source">地震本源</a>
+            <a href="zgmn.html" class="nav-item" data-page="data">震感模拟</a>
+            <a href="dzcszh.html" class="nav-item  active" data-page="simulate">地震次生灾害</a>
+            <a href="dzbxzn.html" class="nav-item" data-page="science">地震避险指南</a>
+        </div>
+
+        <div class="right-header">
+            <div class="date-time-nav" id="navDatetime">2026-06-08 02:02:51</div>
+            <span class="logo-sub">地震知识与全景数据平台</span>
+        </div>
+    </div>
+
+    <!-- ================================================================
+    主容器
+    ================================================================ -->
+    <div class="container">
+
+        <div class="main">
+            <!-- 左侧 -->
+            <div class="left">
+                <div class="box">
+                    <div class="box-title">三大地震带次生灾害总量</div>
+                    <div class="chart" id="chart4"></div>
+                    <div class="chart-desc">
+                        7级以上强震配套灾害调查记录：环太平洋以海啸为主，欧亚堰塞、滑坡、洪水多发，大洋中部陆地灾害记录趋近于0
+                    </div>
+                </div>
+                <div class="box">
+                    <div class="box-title">四类次生灾害频次</div>
+                    <div class="chart" id="chart5"></div>
+                    <div class="chart-desc">
+                        基于《全球地震目录》分带灾害计数，对比四类灾害在三大地震带发生规模差异
+                    </div>
+                </div>
+            </div>
+
+            <!-- ===== 中间：轮播 ===== -->
+            <div class="center" id="centerArea">
+                <!-- 柔和背景光晕 -->
+                <div class="center-glow glow-tsunami" id="centerGlow"></div>
+
+                <div class="carousel-main">
+                    <img id="mainImg" src="./images/haixiao.png" alt="灾害示意图">
+                </div>
+                <div class="carousel-desc show-text" id="descText">
+                    【海啸｜环太平洋地震带】海底7级以上强震记录：大洋板块俯冲断层大幅错动抬升海水，仅环太平洋高发；大洋中部无大规模海啸记录
+                </div>
+                <div class="carousel-thumbs">
+                    <div class="thumb-item active" 
+                         data-src="./images/haixiao.png"
+                         data-anim="tsunami"
+                         data-glow="glow-tsunami"
+                         data-width="98%" 
+                         data-height="98%"
+                         data-desc="【海啸｜环太平洋地震带】海底7级以上强震记录：大洋板块俯冲断层大幅错动抬升海水，仅环太平洋高发；大洋中部无大规模海啸记录">
+                        海啸
+                    </div>
+                    <div class="thumb-item" 
+                         data-src="./images/huapo.png"
+                         data-anim="landslide"
+                         data-glow="glow-landslide"
+                         data-width="95%" 
+                         data-height="95%"
+                         data-desc="【滑坡｜欧亚地震带】大陆浅震数据显示：欧亚高原山地地震震源浅、岩土破碎，极易触发山体滑坡，环太平洋陆地滑坡记录极少">
+                        滑坡
+                    </div>
+                    <div class="thumb-item" 
+                         data-src="./images/cisheng03.png"
+                         data-anim="lake"
+                         data-glow="glow-lake"
+                         data-width="92%" 
+                         data-height="92%"
+                         data-desc="【堰塞湖｜欧亚地震带】全球地震目录国内及中亚山区强震记载：滑坡堵塞河谷形成堰塞湖，仅欧亚高山河谷带集中出现">
+                        堰塞湖
+                    </div>
+                    <div class="thumb-item" 
+                         data-src="./images/nishiliu.png"
+                         data-anim="debris"
+                         data-glow="glow-debris"
+                         data-width="90%" 
+                         data-height="90%"
+                         data-desc="【泥石流｜欧亚地震带】西南、中亚地震记录佐证：地震松动松散堆积物，降雨后爆发泥石流，大洋、环太平洋海岛无同类地质条件">
+                        泥石流
+                    </div>
+                </div>
+            </div>
+
+            <!-- 右侧 -->
+            <div class="right">
+                <div class="box">
+                    <div class="box-title">地震次生灾害链 · 传导路径</div>
+                    <div class="chart" id="chart1"></div>
+                    <div class="chart-desc">
+                        强震触发滑坡/崩塌后，进一步衍生堰塞湖、泥石流等次生灾害，连线持续流动动画展示灾害传导顺序，体现链式联动过程
+                    </div>
+                </div>
+                <div class="box">
+                    <div class="box-title">地质联动现象占比</div>
+                    <div class="chart" id="chart2"></div>
+                    <div class="chart-desc">
+                        目录强震记录显示：地震需先触发断层、地裂等地质联动，才衍生次生灾害；断层错动为最核心前置地质过程
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================================================================
+    JavaScript
+    ================================================================ -->
+    <script>
+        // ================================================================
+        // 0. 星空粒子背景（Canvas）
+        // ================================================================
+        (function() {
+            const canvas = document.getElementById('starfield');
+            const ctx = canvas.getContext('2d');
+
+            let width, height;
+            let stars = [];
+            const STAR_COUNT = 350;
+            const MAX_SPEED = 0.4;
+
+            function resize() {
+                width = canvas.width = window.innerWidth;
+                height = canvas.height = window.innerHeight;
+            }
+            window.addEventListener('resize', resize);
+            resize();
+
+            function initStars() {
+                stars = [];
+                for (let i = 0; i < STAR_COUNT; i++) {
+                    stars.push({
+                        x: Math.random() * width,
+                        y: Math.random() * height,
+                        radius: Math.random() * 2.0 + 0.5,
+                        speed: Math.random() * MAX_SPEED + 0.05,
+                        opacity: Math.random() * 0.8 + 0.2,
+                        drift: Math.random() * 0.03 - 0.015,
+                    });
+                }
+            }
+            initStars();
+
+            function drawStars() {
+                ctx.clearRect(0, 0, width, height);
+
+                ctx.fillStyle = '#000000';
+                ctx.fillRect(0, 0, width, height);
+
+                stars.forEach(star => {
+                    const twinkle = Math.sin(Date.now() / 1800 + star.x * 0.01 + star.y * 0.01) * 0.3 + 0.7;
+                    const alpha = star.opacity * twinkle;
+
+                    if (star.radius > 1.2) {
+                        const glow = ctx.createRadialGradient(
+                            star.x, star.y, 0,
+                            star.x, star.y, star.radius * 4
+                        );
+                        glow.addColorStop(0, `rgba(180, 220, 255, ${alpha * 0.12})`);
+                        glow.addColorStop(1, 'rgba(180, 220, 255, 0)');
+                        ctx.fillStyle = glow;
+                        ctx.beginPath();
+                        ctx.arc(star.x, star.y, star.radius * 4, 0, Math.PI * 2);
+                        ctx.fill();
+                    }
+
+                    ctx.shadowColor = `rgba(180, 220, 255, ${alpha * 0.15})`;
+                    ctx.shadowBlur = 6;
+                    ctx.beginPath();
+                    ctx.arc(star.x, star.y, star.radius, 0, Math.PI * 2);
+                    ctx.fillStyle = `rgba(255, 255, 255, ${alpha})`;
+                    ctx.fill();
+                    ctx.shadowBlur = 0;
+
+                    star.y -= star.speed;
+                    star.x += star.drift;
+
+                    if (star.y < -10) {
+                        star.y = height + 10;
+                        star.x = Math.random() * width;
+                        star.speed = Math.random() * MAX_SPEED + 0.05;
+                    }
+                    if (star.x < -10) star.x = width + 10;
+                    if (star.x > width + 10) star.x = -10;
+                });
+
+                requestAnimationFrame(drawStars);
+            }
+
+            drawStars();
+
+            window.addEventListener('resize', () => {
+                resize();
+                initStars();
+            });
+        })();
+
+
+        // ================================================================
+        // 1. Toast 提示
+        // ================================================================
+        function showToast(msg) {
+            let toast = document.querySelector('.toast-message');
+            if (toast) toast.remove();
+
+            const div = document.createElement('div');
+            div.className = 'toast-message';
+            div.innerText = msg;
+            document.body.appendChild(div);
+            setTimeout(() => div.remove(), 2000);
+        }
+
+
+        // ================================================================
+           // ================================================================
+        // 导航栏点击事件
+        // ================================================================
+
+        const navItems = document.querySelectorAll('.nav-item');
+        navItems.forEach(item => {
+            item.addEventListener('click', () => {
+                navItems.forEach(i => i.classList.remove('active'));
+                item.classList.add('active');
+            
+                const page = item.getAttribute('data-page');
+                if (page === 'home') {
+                    controls.target.set(0, EARTH_Y_OFFSET, 0);
+                    camera.position.set(0, 2 + EARTH_Y_OFFSET, 14);
+                    controls.update();
+                }
+                // 其他页面点击后只切换 active 样式，不做额外操作
+            });
+        });
+
+
+        // ================================================================
+        // 3. 时间更新
+        // ================================================================
+        function getCurrentBeijingTime() {
+            const now = new Date();
+            const beijingTime = new Date(now.getTime() + (8 * 60 * 60 * 1000));
+            const year = beijingTime.getUTCFullYear();
+            const month = String(beijingTime.getUTCMonth() + 1).padStart(2, '0');
+            const day = String(beijingTime.getUTCDate()).padStart(2, '0');
+            const hours = String(beijingTime.getUTCHours()).padStart(2, '0');
+            const minutes = String(beijingTime.getUTCMinutes()).padStart(2, '0');
+            const seconds = String(beijingTime.getUTCSeconds()).padStart(2, '0');
+            return `${year}-${month}-${day} ${hours}:${minutes}:${seconds}`;
+        }
+
+        document.getElementById('navDatetime').innerText = getCurrentBeijingTime();
+        setInterval(() => {
+            document.getElementById('navDatetime').innerText = getCurrentBeijingTime();
+        }, 1000);
+
+
+        // ================================================================
+        // 4. ECharts 图表初始化
+        // ================================================================
+        const chart1 = echarts.init(document.getElementById('chart1'));
+        const chart2 = echarts.init(document.getElementById('chart2'));
+        const chart4 = echarts.init(document.getElementById('chart4'));
+        const chart5 = echarts.init(document.getElementById('chart5'));
+
+        // ===== 灾害链节点、连线（自动流动动画） =====
+        const nodes = [
+            { name: '强震', symbolSize: 52, itemStyle: { color: '#e74c3c' } },
+            { name: '滑坡', symbolSize: 42, itemStyle: { color: '#f39c12' } },
+            { name: '崩塌', symbolSize: 42, itemStyle: { color: '#e67e22' } },
+            { name: '堰塞湖', symbolSize: 42, itemStyle: { color: '#3498db' } },
+            { name: '泥石流', symbolSize: 42, itemStyle: { color: '#8e44ad' } },
+            { name: '溃坝洪水', symbolSize: 42, itemStyle: { color: '#1abc9c' } },
+        ];
+
+        const links = [
+            { source: '强震', target: '滑坡', value: 90, lineStyle: { curveness: 0.2 } },
+            { source: '强震', target: '崩塌', value: 80, lineStyle: { curveness: 0.15 } },
+            { source: '滑坡', target: '堰塞湖', value: 65, lineStyle: { curveness: 0.25 } },
+            { source: '崩塌', target: '泥石流', value: 55, lineStyle: { curveness: 0.1 } },
+            { source: '堰塞湖', target: '溃坝洪水', value: 50, lineStyle: { curveness: 0.2 } },
+            { source: '滑坡', target: '泥石流', value: 60, lineStyle: { curveness: 0.3 } },
+            { source: '溃坝洪水', target: '泥石流', value: 45, lineStyle: { curveness: 0.18 } },
+        ];
+
+        chart1.setOption({
+            backgroundColor: 'transparent',
+            tooltip: {
+                trigger: 'item',
+                formatter: function(params) {
+                    if (params.dataType === 'edge') {
+                        return '<b>' + params.data.source + '</b> → <b>' + params.data.target +
+                            '</b><br/>传导率: <b style="color:#ffd200;">' + params.data.value + '%</b>';
+                    }
+                    return '<b>' + params.name + '</b>';
+                },
+                backgroundColor: 'rgba(0,0,0,0.85)',
+                borderColor: 'rgba(255,255,255,0.1)',
+                borderWidth: 1,
+                textStyle: { color: '#e0e8f0', fontSize: 13 },
+            },
+            series: [{
+                type: 'graph',
+                layout: 'force',
+                force: {
+                    repulsion: 300,
+                    edgeLength: [100, 180],
+                    layoutAnimation: true,
+                    gravity: 0.12,
+                },
+                roam: true,
+                draggable: true,
+                data: nodes,
+                links: links,
+                label: {
+                    show: true,
+                    color: '#e0e8f0',
+                    fontSize: 13,
+                    fontWeight: 600,
+                    offset: [0, 4],
+                    textShadowColor: 'rgba(0,0,0,0.8)',
+                    textShadowBlur: 8,
+                },
+                edgeSymbol: ['none', 'arrow'],
+                edgeSymbolSize: [0, 10],
+                edgeLabel: {
+                    show: true,
+                    formatter: function(params) {
+                        return params.data.value + '%';
+                    },
+                    color: '#8aa3b9',
+                    fontSize: 11,
+                    fontWeight: 500,
+                    backgroundColor: 'rgba(0,0,0,0.7)',
+                    padding: [2, 6],
+                    borderRadius: 4,
+                },
+                lineStyle: {
+                    color: '#4a8aaa',
+                    width: 2.5,
+                    curveness: 0.25,
+                    opacity: 0.7,
+                    type: 'solid',
+                    animation: true,
+                    animationDuration: 1800,
+                    animationEasing: 'linear',
+                    animationLoop: true,
+                },
+                emphasis: {
+                    focus: 'adjacency',
+                    lineStyle: {
+                        width: 4,
+                        color: '#ffd200',
+                        opacity: 1,
+                    },
+                    itemStyle: {
+                        shadowBlur: 20,
+                        shadowColor: 'rgba(247,151,30,0.6)',
+                    },
+                },
+                progressive: true,
+                progressiveThreshold: 600,
+            }],
+            animationDurationUpdate: 1800,
+            animationEasingUpdate: 'linear',
+        });
+
+        chart2.setOption({
+            backgroundColor: 'transparent',
+            tooltip: {
+                trigger: 'item',
+                backgroundColor: 'rgba(0,0,0,0.85)',
+                borderColor: 'rgba(255,255,255,0.1)',
+                borderWidth: 1,
+                textStyle: { color: '#e0e8f0' },
+            },
+            series: [{
+                name: "地震前置地质现象",
+                type: 'pie',
+                radius: ['30%', '65%'],
+                data: [
+                    { name: "断层错动", value: 235 },
+                    { name: "地裂缝", value: 135 },
+                    { name: "岩土体松动", value: 160 },
+                    { name: "松散堆积物", value: 95 }
+                ],
+                label: {
+                    color: '#cce4ff',
+                    textShadowColor: 'rgba(0,0,0,0.8)',
+                    textShadowBlur: 6,
+                },
+                labelLine: {
+                    lineStyle: { color: 'rgba(255,255,255,0.15)' },
+                },
+                itemStyle: {
+                    borderColor: 'rgba(0,0,0,0.6)',
+                    borderWidth: 2,
+                },
+            }]
+        });
+
+        // ===== 次生灾害堆叠柱状图 =====
+        chart4.setOption({
+            backgroundColor: 'transparent',
+            tooltip: {
+                trigger: 'axis',
+                backgroundColor: 'rgba(0,0,0,0.85)',
+                borderColor: 'rgba(255,255,255,0.1)',
+                borderWidth: 1,
+                textStyle: { color: '#e0e8f0' },
+            },
+            legend: {
+                textStyle: { color: '#cce4ff' },
+                top: 0,
+            },
+            xAxis: {
+                data: ['环太平洋', '欧亚', '大洋中部'],
+                axisLabel: { color: '#cce4ff' },
+                axisLine: { lineStyle: { color: 'rgba(255,255,255,0.1)' } },
+            },
+            yAxis: {
+                name: "灾害记录条数",
+                nameTextStyle: { color: '#8ab8e8' },
+                axisLabel: { color: '#8ab8e8' },
+                splitLine: { lineStyle: { color: 'rgba(255,255,255,0.05)' } },
+                axisLine: { lineStyle: { color: 'rgba(255,255,255,0.1)' } },
+            },
+            series: [{
+                name: "海啸",
+                type: 'bar',
+                data: [90, 5, 15],
+                stack: 'total',
+                itemStyle: { borderRadius: [0, 0, 0, 0] },
+            }, {
+                name: "堰塞湖",
+                type: 'bar',
+                data: [10, 80, 0],
+                stack: 'total',
+            }, {
+                name: "山洪洪水",
+                type: 'bar',
+                data: [20, 60, 0],
+                stack: 'total',
+                itemStyle: { borderRadius: [4, 4, 0, 0] },
+            }]
+        });
+
+        // ===== 填充面积折线图 =====
+        chart5.setOption({
+            backgroundColor: 'transparent',
+            tooltip: {
+                trigger: 'axis',
+                backgroundColor: 'rgba(0,0,0,0.85)',
+                borderColor: 'rgba(255,255,255,0.1)',
+                borderWidth: 1,
+                textStyle: { color: '#e0e8f0' },
+            },
+            legend: {
+                textStyle: { color: '#cce4ff' },
+                top: 0,
+            },
+            xAxis: {
+                data: ['海啸', '堰塞湖', '滑坡', '泥石流'],
+                axisLine: { lineStyle: { color: 'rgba(255,255,255,0.1)' } },
+                axisLabel: { color: '#cce4ff' },
+            },
+            yAxis: {
+                name: "灾害发生频次",
+                nameTextStyle: { color: '#8ab8e8' },
+                axisLabel: { color: '#8ab8e8' },
+                splitLine: { lineStyle: { color: 'rgba(255,255,255,0.05)' } },
+                axisLine: { lineStyle: { color: 'rgba(255,255,255,0.1)' } },
+            },
+            series: [{
+                name: "环太平洋地震带",
+                type: 'line',
+                smooth: true,
+                areaStyle: { opacity: 0.35 },
+                symbol: 'circle',
+                symbolSize: 8,
+                data: [90, 15, 75, 25],
+                lineStyle: { width: 2.5 },
+            }, {
+                name: "欧亚地震带",
+                type: 'line',
+                smooth: true,
+                areaStyle: { opacity: 0.35 },
+                symbol: 'circle',
+                symbolSize: 8,
+                data: [8, 85, 80, 65],
+                lineStyle: { width: 2.5 },
+            }, {
+                name: "大洋中部海岭带",
+                type: 'line',
+                smooth: true,
+                areaStyle: { opacity: 0.35 },
+                symbol: 'circle',
+                symbolSize: 8,
+                data: [20, 0, 5, 0],
+                lineStyle: { width: 2.5 },
+            }]
+        });
+
+        // ================================================================
+        // 5. ★★★ 轮播图片切换（柔和版） ★★★
+        // ================================================================
+        const mainImg = document.getElementById('mainImg');
+        const descText = document.getElementById('descText');
+        const thumbItems = document.querySelectorAll('.thumb-item');
+        const centerGlow = document.getElementById('centerGlow');
+
+        // 动画类名映射
+        const animMap = {
+            'tsunami': 'anim-tsunami',
+            'landslide': 'anim-landslide',
+            'lake': 'anim-lake',
+            'debris': 'anim-debris',
+        };
+
+        function clearAnimations(img) {
+            img.classList.remove('anim-tsunami', 'anim-landslide', 'anim-lake', 'anim-debris');
+        }
+
+        function switchGlow(glowClass) {
+            centerGlow.className = 'center-glow';
+            void centerGlow.offsetWidth;
+            if (glowClass) {
+                centerGlow.classList.add(glowClass);
+            }
+        }
+
+        function switchImage(item) {
+            const imgSrc = item.dataset.src;
+            const imgWidth = item.dataset.width || '95%';
+            const imgHeight = item.dataset.height || '95%';
+            const animKey = item.dataset.anim || 'tsunami';
+            const animClass = animMap[animKey] || 'anim-tsunami';
+            const glowClass = item.dataset.glow || 'glow-tsunami';
+            const desc = item.dataset.desc;
+
+            descText.classList.remove('show-text');
+            descText.classList.add('fade-text');
+
+            clearAnimations(mainImg);
+            mainImg.style.opacity = '0';
+
+            switchGlow(glowClass);
+
+            setTimeout(() => {
+                mainImg.src = imgSrc;
+                mainImg.style.width = imgWidth;
+                mainImg.style.height = imgHeight;
+                mainImg.style.objectFit = 'contain';
+
+                void mainImg.offsetWidth;
+
+                mainImg.style.opacity = '1';
+                clearAnimations(mainImg);
+                mainImg.classList.add(animClass);
+
+                descText.innerText = desc;
+                descText.classList.remove('fade-text');
+                descText.classList.add('show-text');
+
+            }, 400);
+
+            thumbItems.forEach(thumb => thumb.classList.remove('active'));
+            item.classList.add('active');
+        }
+
+        thumbItems.forEach(item => {
+            item.addEventListener('click', () => {
+                if (item.classList.contains('active')) return;
+                switchImage(item);
+            });
+        });
+
+        // 初始加载
+        const firstItem = document.querySelector('.thumb-item.active');
+        if (firstItem) {
+            const animKey = firstItem.dataset.anim || 'tsunami';
+            const animClass = animMap[animKey] || 'anim-tsunami';
+            const glowClass = firstItem.dataset.glow || 'glow-tsunami';
+            mainImg.style.width = firstItem.dataset.width || '95%';
+            mainImg.style.height = firstItem.dataset.height || '95%';
+            mainImg.style.objectFit = 'contain';
+            mainImg.style.opacity = '1';
+            mainImg.classList.add(animClass);
+            switchGlow(glowClass);
+        }
+
+        // ===== 窗口自适应 =====
+        let resizeTimer;
+        window.addEventListener('resize', () => {
+            clearTimeout(resizeTimer);
+            resizeTimer = setTimeout(() => {
+                chart1.resize();
+                chart2.resize();
+                chart4.resize();
+                chart5.resize();
+            }, 100);
+        });
+    </script>
+</body>
+</html>
